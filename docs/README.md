@@ -24,7 +24,7 @@
 | T01 | [Каркас проекта и деплой на GitHub Pages](tasks/T01-scaffold.md) | — | done |
 | T02 | [Гео-утилиты](tasks/T02-geo.md) | T01 | done |
 | T03 | [Скрипт выгрузки POI из OSM](tasks/T03-poi-build.md) | T02 | done |
-| T04 | [Еженедельное обновление POI в CI](tasks/T04-poi-ci.md) | T03 | todo |
+| T04 | [Еженедельное обновление POI в CI](tasks/T04-poi-ci.md) | T03 | in-progress |
 | T05 | [Выбор точки (picker)](tasks/T05-picker.md) | T02, T03 | done |
 | T06 | [Локализация RU/EN](tasks/T06-i18n.md) | T01 | todo |
 | T07 | [Сессия и машина состояний](tasks/T07-session.md) | T01 | todo |

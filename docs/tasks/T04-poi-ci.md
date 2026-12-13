@@ -11,8 +11,9 @@
 1. Workflow `.github/workflows/poi.yml`:
    - триггеры: `schedule` (cron, например `0 3 * * 1`) и `workflow_dispatch`;
    - шаги: checkout → setup-node → `npm ci` → `npm run build:poi`.
-2. Если `public/poi.json` изменился, коммит `chore(poi): weekly refresh` от `github-actions[bot]` в `main`.
-   Деплой запускается через существующий `deploy.yml` (на push) или явным вызовом.
+2. Если `public/poi.json` изменился, коммит `chore(poi): weekly refresh` от `github-actions[bot]` в `master`.
+   Push от `GITHUB_TOKEN` не запускает другие workflow, поэтому `deploy.yml` сделан переиспользуемым
+   (`workflow_call` с входом `ref`), и `poi.yml` вызывает его явно с SHA нового коммита.
 3. Разница в одном только `generatedAt` не считается изменением. Сравнивать `items`, а не весь файл.
 4. `permissions: contents: write` — минимально необходимые права.
 5. Если валидация в скрипте упала, job падает. GitHub уведомит владельца по email, файл не меняется.
@@ -22,7 +23,7 @@
 - [ ] Ручной запуск `workflow_dispatch` проходит. Если данные не изменились, коммита нет.
 - [ ] При изменении данных появляется коммит бота, и сайт передеплоивается с новым `poi.json`.
 - [ ] Искусственный сбой (неверный `OVERPASS_URL` через `workflow_dispatch` input) → job красный,
-      `main` не изменён.
+      `master` не изменён.
 - [ ] Workflow укладывается в бесплатные минуты (время выполнения < 5 минут).
 
 ## Вне скоупа

@@ -29,8 +29,8 @@ src/
   analytics/                  обёртка GoatCounter
   ui/                         экраны и компоненты (стрелка, кнопки)
 .github/workflows/
-  deploy.yml                  lint + test + build → Pages
-  poi.yml                     cron раз в неделю: build-poi → commit, если есть diff
+  deploy.yml                  lint + test + build → Pages (на push и через workflow_call)
+  poi.yml                     cron раз в неделю: build-poi → commit, если изменились items → вызов deploy.yml
 ```
 
 Чистые модули (`geo`, `picker`, `poi`, логика `navigation`, `session`) не обращаются к `window` и браузерным API
