@@ -89,6 +89,25 @@ describe('pickTarget ring', () => {
     ).toEqual({ kind: 'none' });
   });
 
+  it('never picks places closer than 300 m, even in the 1 km fallback ring', () => {
+    // GIVEN a 1 km walk whose main ring [0.5, 1.5] km is empty
+    const items = [poiAt('n1', 100, 0), poiAt('n2', 299, 90), poiAt('n3', 320, 180)];
+
+    // WHEN picking many times
+    const ids = pickedIds({ position: CENTER, radiusKm: 1, dataset: { items }, offeredIds: [] });
+
+    // THEN only the place at least 300 m away is chosen
+    expect(ids).toEqual(new Set(['n3']));
+  });
+
+  it('returns none when the only fallback places are closer than 300 m', () => {
+    const items = [poiAt('n1', 50, 0), poiAt('n2', 250, 90)];
+
+    const ids = pickedIds({ position: CENTER, radiusKm: 1, dataset: { items }, offeredIds: [] });
+
+    expect(ids).toEqual(new Set(['none']));
+  });
+
   it('returns the distance and bearing of the chosen place', () => {
     const target = poiAt('n1', 2000, 135);
 
@@ -246,9 +265,10 @@ describe('pickTarget on the real dataset', () => {
         lon: minLon + random() * (maxLon - minLon),
       };
       const radiusKm = radii[run % radii.length] ?? 2;
-      const deviations = REAL_DATASET.items.map((poi) =>
-        Math.abs(distanceMeters(position, poi) - radiusKm * 1000),
-      );
+      const deviations = REAL_DATASET.items
+        .map((poi) => distanceMeters(position, poi))
+        .filter((distance) => distance >= 300)
+        .map((distance) => Math.abs(distance - radiusKm * 1000));
       const hasMainRing = deviations.some((deviation) => deviation <= 500);
       const hasFallbackRing = deviations.some((deviation) => deviation <= 1000);
 
@@ -270,6 +290,7 @@ describe('pickTarget on the real dataset', () => {
       const deviation =
         result.kind === 'picked' ? Math.abs(result.distanceM - radiusKm * 1000) : Infinity;
       expect(deviation).toBeLessThanOrEqual(hasMainRing ? 500 : 1000);
+      expect(result.kind === 'picked' && result.distanceM).toBeGreaterThanOrEqual(300);
     }
   });
 

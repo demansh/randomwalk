@@ -3,6 +3,7 @@ import type { OsmId, Poi, PoiDataset } from '../poi';
 import { weightedPick, type RandomSource } from './random';
 
 export const RING_TOLERANCES_METERS = [500, 1000] as const;
+export const MIN_TARGET_DISTANCE_METERS = 300;
 const MAX_RING_TOLERANCE_METERS = Math.max(...RING_TOLERANCES_METERS);
 
 export const REROLL_SECTOR_THRESHOLDS_DEGREES = [90, 45, 0] as const;
@@ -58,9 +59,10 @@ export function pickTarget({
       return [];
     }
     const distanceM = distanceMeters(position, poi);
-    return Math.abs(distanceM - radiusMeters) <= MAX_RING_TOLERANCE_METERS
-      ? [{ poi, distanceM }]
-      : [];
+    const isReachable =
+      distanceM >= MIN_TARGET_DISTANCE_METERS &&
+      Math.abs(distanceM - radiusMeters) <= MAX_RING_TOLERANCE_METERS;
+    return isReachable ? [{ poi, distanceM }] : [];
   });
 
   for (const tolerance of RING_TOLERANCES_METERS) {
