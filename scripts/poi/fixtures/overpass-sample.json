@@ -1,0 +1,333 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-13T19:11:49Z",
+    "timestamp_areas_base": "2026-12-13T18:00:00Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 1,
+      "lat": 40.18,
+      "lon": 44.51,
+      "tags": {
+        "amenity": "cafe",
+        "name": "Cafe A"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2,
+      "lat": 40.18,
+      "lon": 44.511,
+      "tags": {
+        "amenity": "cafe",
+        "name": "Chain",
+        "brand": "Chain"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3,
+      "lat": 40.18,
+      "lon": 44.512,
+      "tags": {
+        "amenity": "cafe",
+        "name": "Club",
+        "access": "private"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4,
+      "lat": 40.18,
+      "lon": 44.513,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    {
+      "type": "way",
+      "id": 5,
+      "tags": {
+        "leisure": "park",
+        "name": "Park P"
+      },
+      "geometry": [
+        {
+          "lat": 40.18,
+          "lon": 44.51
+        },
+        {
+          "lat": 40.18,
+          "lon": 44.512
+        },
+        {
+          "lat": 40.182,
+          "lon": 44.512
+        },
+        {
+          "lat": 40.1815,
+          "lon": 44.511
+        },
+        {
+          "lat": 40.182,
+          "lon": 44.51
+        },
+        {
+          "lat": 40.18,
+          "lon": 44.51
+        }
+      ]
+    },
+    {
+      "type": "way",
+      "id": 6,
+      "tags": {
+        "tourism": "artwork",
+        "artwork_type": "mural"
+      },
+      "geometry": [
+        {
+          "lat": 40.183,
+          "lon": 44.515
+        },
+        {
+          "lat": 40.1832,
+          "lon": 44.515
+        }
+      ]
+    },
+    {
+      "type": "node",
+      "id": 7,
+      "lat": 40.184,
+      "lon": 44.516,
+      "tags": {
+        "historic": "boundary_stone",
+        "name": "Stone"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8,
+      "lat": 40.185,
+      "lon": 44.517,
+      "tags": {
+        "historic": "memorial",
+        "name": "Memorial M",
+        "wikidata": "Q8",
+        "heritage": "2"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9,
+      "lat": 40.186,
+      "lon": 44.518,
+      "tags": {
+        "tourism": "viewpoint",
+        "name": "View V"
+      }
+    },
+    {
+      "type": "way",
+      "id": 10,
+      "tags": {
+        "building": "yes",
+        "wikidata": "Q10",
+        "name:en": "Opera"
+      },
+      "geometry": [
+        {
+          "lat": 40.186,
+          "lon": 44.514
+        },
+        {
+          "lat": 40.186,
+          "lon": 44.516
+        },
+        {
+          "lat": 40.188,
+          "lon": 44.516
+        },
+        {
+          "lat": 40.188,
+          "lon": 44.514
+        },
+        {
+          "lat": 40.186,
+          "lon": 44.514
+        }
+      ]
+    },
+    {
+      "type": "relation",
+      "id": 11,
+      "tags": {
+        "type": "multipolygon",
+        "leisure": "park",
+        "name": "Lake Park"
+      },
+      "members": [
+        {
+          "type": "way",
+          "ref": 111,
+          "role": "outer",
+          "geometry": [
+            {
+              "lat": 40.19,
+              "lon": 44.52
+            },
+            {
+              "lat": 40.19,
+              "lon": 44.524
+            },
+            {
+              "lat": 40.1915,
+              "lon": 44.524
+            },
+            {
+              "lat": 40.192,
+              "lon": 44.524
+            },
+            {
+              "lat": 40.192,
+              "lon": 44.52
+            },
+            {
+              "lat": 40.19,
+              "lon": 44.52
+            }
+          ]
+        },
+        {
+          "type": "way",
+          "ref": 112,
+          "role": "inner",
+          "geometry": [
+            {
+              "lat": 40.1909,
+              "lon": 44.5219
+            },
+            {
+              "lat": 40.1909,
+              "lon": 44.5221
+            },
+            {
+              "lat": 40.1911,
+              "lon": 44.5221
+            },
+            {
+              "lat": 40.1911,
+              "lon": 44.5219
+            },
+            {
+              "lat": 40.1909,
+              "lon": 44.5219
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "node",
+      "id": 20,
+      "lat": 40.185,
+      "lon": 44.515,
+      "tags": {
+        "amenity": "fountain",
+        "name": "Fountain F"
+      }
+    },
+    {
+      "type": "way",
+      "id": 21,
+      "tags": {
+        "amenity": "fountain",
+        "name": "fountain f ",
+        "wikidata": "Q21"
+      },
+      "geometry": [
+        {
+          "lat": 40.18505,
+          "lon": 44.51505
+        },
+        {
+          "lat": 40.18505,
+          "lon": 44.51515
+        },
+        {
+          "lat": 40.18515,
+          "lon": 44.51515
+        },
+        {
+          "lat": 40.18515,
+          "lon": 44.51505
+        },
+        {
+          "lat": 40.18505,
+          "lon": 44.51505
+        }
+      ]
+    },
+    {
+      "type": "way",
+      "id": 13,
+      "tags": {
+        "leisure": "garden"
+      },
+      "geometry": [
+        {
+          "lat": 40.17,
+          "lon": 44.5
+        },
+        {
+          "lat": 40.17,
+          "lon": 44.501
+        },
+        {
+          "lat": 40.171,
+          "lon": 44.501
+        },
+        {
+          "lat": 40.17,
+          "lon": 44.5
+        }
+      ]
+    },
+    {
+      "type": "node",
+      "id": 14,
+      "lat": 40.187,
+      "lon": 44.519,
+      "tags": {
+        "historic": "no",
+        "name": "Not historic"
+      }
+    },
+    {
+      "type": "node",
+      "id": 15,
+      "lat": 40.188,
+      "lon": 44.52,
+      "tags": {
+        "amenity": "cafe",
+        "historic": "building",
+        "name": "Old Cafe",
+        "name:ru": "Старое кафе"
+      }
+    },
+    {
+      "type": "way",
+      "id": 16,
+      "tags": {
+        "tourism": "attraction",
+        "name": "Ghost"
+      },
+      "geometry": []
+    }
+  ]
+}

@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "eslint . --max-warnings=0 && prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "build:poi": "tsx scripts/build-poi.ts"
   },
   "repository": {
     "type": "git",
@@ -27,6 +28,7 @@
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.2",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
     "vite": "^8.4.2",

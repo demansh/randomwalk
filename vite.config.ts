@@ -16,7 +16,13 @@ export default defineConfig(({ mode }) => {
         enabled: true,
         provider: 'v8',
         include: ['src/**/*.ts', 'scripts/**/*.ts'],
-        exclude: ['**/*.test.ts', '**/index.ts', 'src/main.ts'],
+        exclude: [
+          '**/*.test.ts',
+          '**/index.ts',
+          'src/main.ts',
+          'scripts/build-poi.ts',
+          'scripts/poi/fixtures.ts',
+        ],
         reporter: ['text-summary', 'html'],
         thresholds: {
           'src/geo/**': { lines: 95 },

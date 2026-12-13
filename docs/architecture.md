@@ -12,12 +12,13 @@
 ## Структура
 
 ```
-scripts/build-poi.ts          выгрузка OSM → public/poi.json
+scripts/build-poi.ts          выгрузка OSM → public/poi.json (CLI, ввод-вывод)
+scripts/poi/                  шаги выгрузки: overpass, normalize, filter, score, dedupe, serialize
 public/poi.json               данные мест (генерируется, коммитится)
 src/
   main.ts                     точка входа, связывает модули
   geo/                        haversine, bearing, кольцо, разница азимутов (чистые функции)
-  poi/                        типы и загрузка poi.json, проверка зоны покрытия
+  poi/                        формат poi.json (общий со скриптом), загрузка, проверка зоны покрытия
   picker/                     выбор места, реролл, fallback (чистые функции, RNG инъектируется)
   sensors/
     position.ts               PositionSource: реальный (watchPosition) и симулятор
@@ -47,6 +48,9 @@ src/
 ```
 
 - `bbox` = `[minLat, minLon, maxLat, maxLon]`, вычисляется по фактическим данным.
+- `generatedAt` — момент среза данных OSM (`osm3s.timestamp_osm_base` из ответа Overpass), а не время запуска
+  скрипта. Поэтому повторная сборка из кэша даёт идентичный файл.
+- `items` отсортированы по `osmId`: сначала тип (`n`, `w`, `r`), затем числовой id.
 - Элемент: `[lat, lon, category, score, nameRu, nameEn, nameLocal, osmId]`.
   - Координаты округлены до 5 знаков (~1 м).
   - Имена — строка или `null`.
@@ -56,7 +60,10 @@ src/
 ## Выгрузка и скоринг POI (T03)
 
 - Область: административная граница Еревана в Overpass
-  (`area["boundary"="administrative"]["name:en"="Yerevan"]`; admin_level проверить при реализации).
+  (`area["boundary"="administrative"]["admin_level"="4"]["name:en"="Yerevan"]`, relation 364087;
+  проверено 2026-12-13).
+- Шаги: `fetchRaw → normalize → filter → score → dedupe → serialize`. Score считается до дедупликации, потому что
+  она оставляет запись с большим score.
 - Теги:
 
   | Категория | Теги OSM |
@@ -64,15 +71,21 @@ src/
   | кафе | `amenity=cafe` |
   | парк | `leisure=park\|garden` |
   | арт | `tourism=artwork`, `amenity=fountain` |
-  | достопримечательность | `historic=*` (кроме `boundary_stone`), `tourism=attraction\|viewpoint`, `building` + `wikidata` |
+  | достопримечательность | `historic=*` (кроме `boundary_stone`), `tourism=attraction\|viewpoint`, `building` + `wikidata`¹ |
 
+- ¹ Кроме зданий с `office=*`, `diplomatic=*` или `amenity=embassy` (посольства, офисы). Исключение касается только
+  правила `building` + `wikidata`: здание с `historic=*` или `tourism=attraction` остаётся достопримечательностью.
+- Если объект подходит под несколько категорий, берётся первая по порядку: кафе → парк → арт →
+  достопримечательность. `historic=no` не считается достопримечательностью.
 - Исключить: `access=private|no`, кафе с `brand=*`, безымянные объекты (кроме `artwork_type=mural`),
   `garden` без имени.
 - Точка назначения:
   - узел — сам узел;
   - way или relation кроме парков — центроид;
   - парк — ближайшая к центроиду точка контура (вход, а не середина пруда).
-- Дедупликация: одна категория, совпадающее имя, расстояние < 50 м — оставить запись с большим score.
+- Безымянный — нет ни `name`, ни `name:ru`, ни `name:en`.
+- Дедупликация: одна категория, совпадающее имя (первое из `name`, `name:en`, `name:ru`, без учёта регистра и
+  крайних пробелов), расстояние < 50 м — оставить запись с большим score, при равенстве — с меньшим `osmId`.
 - Score (минимум 1): `1` база, `+3` wikidata/wikipedia, `+2` heritage, `+1` name, `+2` artwork_type=mural,
   `+1` tourism=viewpoint.
 

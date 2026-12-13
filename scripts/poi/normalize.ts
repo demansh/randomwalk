@@ -1,0 +1,92 @@
+import { centroid, nearestPointOnRing, type LatLon } from '../../src/geo';
+import { PoiCategory, type OsmId } from '../../src/poi';
+import type { OsmTags, OverpassElement, OverpassRelation, PoiCandidate } from './types';
+
+const EXCLUDED_HISTORIC = new Set(['boundary_stone', 'no']);
+const PARK_LEISURE = new Set(['park', 'garden']);
+const LANDMARK_TOURISM = new Set(['attraction', 'viewpoint']);
+const OUTER_ROLES = new Set(['outer', '']);
+const OSM_TYPE_PREFIX = { node: 'n', way: 'w', relation: 'r' } as const;
+
+function isOfficeOrEmbassy(tags: OsmTags): boolean {
+  return tags.office !== undefined || tags.diplomatic !== undefined || tags.amenity === 'embassy';
+}
+
+export function categorize(tags: OsmTags): PoiCategory | null {
+  if (tags.amenity === 'cafe') {
+    return PoiCategory.Cafe;
+  }
+  if (tags.leisure !== undefined && PARK_LEISURE.has(tags.leisure)) {
+    return PoiCategory.Park;
+  }
+  if (tags.tourism === 'artwork' || tags.amenity === 'fountain') {
+    return PoiCategory.Art;
+  }
+  const isHistoric = tags.historic !== undefined && !EXCLUDED_HISTORIC.has(tags.historic);
+  const isLandmarkTourism = tags.tourism !== undefined && LANDMARK_TOURISM.has(tags.tourism);
+  const isNotableBuilding =
+    tags.building !== undefined && tags.wikidata !== undefined && !isOfficeOrEmbassy(tags);
+  if (isHistoric || isLandmarkTourism || isNotableBuilding) {
+    return PoiCategory.Landmark;
+  }
+  return null;
+}
+
+function relationOutline(relation: OverpassRelation): LatLon[] {
+  const outerPoints = relation.members
+    .filter((member) => member.type === 'way' && OUTER_ROLES.has(member.role))
+    .flatMap((member) => member.points);
+  return outerPoints.length > 0 ? outerPoints : relation.members.flatMap((member) => member.points);
+}
+
+function outline(element: OverpassElement): readonly LatLon[] {
+  switch (element.type) {
+    case 'node':
+      return [{ lat: element.lat, lon: element.lon }];
+    case 'way':
+      return element.geometry;
+    case 'relation':
+      return relationOutline(element);
+  }
+}
+
+export function destinationPoint(element: OverpassElement, category: PoiCategory): LatLon | null {
+  if (element.type === 'node') {
+    return { lat: element.lat, lon: element.lon };
+  }
+  const points = outline(element);
+  if (points.length === 0) {
+    return null;
+  }
+  const center = centroid(points);
+  return category === PoiCategory.Park ? nearestPointOnRing(points, center) : center;
+}
+
+function cleanName(value: string | undefined): string | null {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : null;
+}
+
+export function toOsmId(element: OverpassElement): OsmId {
+  return `${OSM_TYPE_PREFIX[element.type]}${String(element.id)}` as OsmId;
+}
+
+export function normalize(element: OverpassElement): PoiCandidate | null {
+  const category = categorize(element.tags);
+  if (category === null) {
+    return null;
+  }
+  const point = destinationPoint(element, category);
+  if (point === null) {
+    return null;
+  }
+  return {
+    osmId: toOsmId(element),
+    category,
+    point,
+    nameRu: cleanName(element.tags['name:ru']),
+    nameEn: cleanName(element.tags['name:en']),
+    nameLocal: cleanName(element.tags.name),
+    tags: element.tags,
+  };
+}

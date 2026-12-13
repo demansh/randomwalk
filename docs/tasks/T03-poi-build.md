@@ -15,11 +15,12 @@
    и зафиксировать в коде.
 3. Endpoint брать из env `OVERPASS_URL` (по умолчанию `https://overpass-api.de/api/interpreter`). Корректный
    `User-Agent` вида `randomwalk-poi-builder` без персональных данных.
-4. Retry с backoff на 429 и 504, до 3 попыток. Таймаут на запрос.
+4. Retry с backoff на 429, 502, 503 и 504 (overpass-api.de отвечает 502 при перегрузке), до 3 попыток. Таймаут на запрос.
 5. Разделить код на шаги, каждый — чистая функция:
-   `fetchRaw → normalize (категория, точка назначения, имена) → filter → dedupe → score → serialize`.
+   `fetchRaw → normalize (категория, точка назначения, имена) → filter → score → dedupe → serialize`
+   (score до dedupe: дедупликация сравнивает score).
 6. Имена: `nameRu = name:ru`, `nameEn = name:en`, `nameLocal = name`.
-7. Вычислить `bbox` по итоговым точкам, записать `generatedAt` и `version: 1`.
+7. Вычислить `bbox` по итоговым точкам, записать `generatedAt` (срез данных OSM из ответа) и `version: 1`.
 8. Отсортировать вывод по `osmId`, чтобы diff между сборками был минимальным.
 9. Сохранить сырой ответ в `.cache/overpass.json` (gitignored). Флаг `--from-cache` пересобирает без сети.
 10. Вывести сводку в консоль: количество по категориям, распределение score, размер файла raw и gzip.
