@@ -9,6 +9,8 @@ export {
 export {
   COVERAGE_MARGIN_METERS,
   isInCoverage,
+  isOsmId,
+  isPoi,
   loadPoiDataset,
   parsePoiDataset,
   PoiDatasetError,

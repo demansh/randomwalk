@@ -118,9 +118,22 @@ src/
 
 `idle → locating → (outOfZone | noCandidates | navigating) → (arrived | gaveUp) → idle`
 
-В localStorage (ключ `rw.session.v1`) хранится:
-`{ state, radiusKm, target, offeredIds[], startedAt, prevBearing }`.
-При загрузке `navigating` восстанавливается, если `startedAt` не старше 6 ч.
+| Событие | Переход | Что меняется |
+|---|---|---|
+| `START` | `idle → locating` | `radiusKm`, `startedAt`, пустые `offeredIds`, `prevBearing = null` |
+| `LOCATED_OUT_OF_ZONE` | `locating → outOfZone` | |
+| `NO_CANDIDATES` | `locating → noCandidates` | |
+| `TARGET_PICKED` | `locating → navigating` | `target = { poi, bearing }` |
+| `REROLL` | `navigating → locating` | `target.poi.id` добавляется в `offeredIds`, `prevBearing = target.bearing` |
+| `ARRIVED`, `GIVE_UP` | `navigating → arrived \| gaveUp` | `finishedAt` |
+| `RESET` | любое, кроме `idle` → `idle` | всё сбрасывается |
+
+- `transition(state, event, now)` — чистая функция; время передаётся параметром. Недопустимый переход возвращает тот же
+  объект состояния, store пишет предупреждение в консоль в dev-режиме.
+- Состояние — объединение с дискриминатором `state`. В localStorage (ключ `rw.session.v1`) хранится целиком:
+  `{ state, radiusKm, target, offeredIds[], startedAt, finishedAt, prevBearing }` (набор полей зависит от `state`).
+- При загрузке `navigating`, `arrived` и `gaveUp` восстанавливаются, если `startedAt` не старше 6 ч. Остальные
+  состояния, устаревшие и битые данные → `idle`, ключ удаляется. В `idle` ключ не хранится.
 
 ## Аналитика (T12)
 

@@ -51,8 +51,25 @@ const isScore = (value: unknown): value is number =>
 const isName = (value: unknown): value is string | null =>
   value === null || (typeof value === 'string' && value.length > 0);
 
-const isOsmId = (value: unknown): value is OsmId =>
+export const isOsmId = (value: unknown): value is OsmId =>
   typeof value === 'string' && OSM_ID_PATTERN.test(value);
+
+export function isPoi(value: unknown): value is Poi {
+  if (!isObject(value) || !isObject(value.names)) {
+    return false;
+  }
+  const { names } = value;
+  return (
+    isOsmId(value.id) &&
+    isLatitude(value.lat) &&
+    isLongitude(value.lon) &&
+    isCategory(value.category) &&
+    isScore(value.score) &&
+    isName(names.ru) &&
+    isName(names.en) &&
+    isName(names.local)
+  );
+}
 
 function parseBbox(value: unknown): Bbox {
   if (!Array.isArray(value) || value.length !== 4) {

@@ -21,7 +21,7 @@ export default defineConfig(({ mode }) => {
           '**/index.ts',
           'src/main.ts',
           'scripts/build-poi.ts',
-          'scripts/poi/fixtures.ts',
+          '**/fixtures.ts',
         ],
         reporter: ['text-summary', 'html'],
         thresholds: {

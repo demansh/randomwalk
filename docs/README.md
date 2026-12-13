@@ -27,7 +27,7 @@
 | T04 | [Еженедельное обновление POI в CI](tasks/T04-poi-ci.md) | T03 | in-progress |
 | T05 | [Выбор точки (picker)](tasks/T05-picker.md) | T02, T03 | done |
 | T06 | [Локализация RU/EN](tasks/T06-i18n.md) | T01 | done |
-| T07 | [Сессия и машина состояний](tasks/T07-session.md) | T01 | todo |
+| T07 | [Сессия и машина состояний](tasks/T07-session.md) | T01 | done |
 | T08 | [Источник геопозиции + симулятор](tasks/T08-geolocation.md) | T02 | todo |
 | T09 | [Направление: компас, GPS-курс, горячо/холодно](tasks/T09-heading.md) | T02, T08 | todo |
 | T10 | [Экраны UI](tasks/T10-ui.md) | T05, T06, T07, T08, T09 | todo |
