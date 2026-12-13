@@ -21,7 +21,7 @@
 
 | # | Задача | Зависит от | Статус |
 |---|---|---|---|
-| T01 | [Каркас проекта и деплой на GitHub Pages](tasks/T01-scaffold.md) | — | todo |
+| T01 | [Каркас проекта и деплой на GitHub Pages](tasks/T01-scaffold.md) | — | in-progress |
 | T02 | [Гео-утилиты](tasks/T02-geo.md) | T01 | todo |
 | T03 | [Скрипт выгрузки POI из OSM](tasks/T03-poi-build.md) | T02 | todo |
 | T04 | [Еженедельное обновление POI в CI](tasks/T04-poi-ci.md) | T03 | todo |
