@@ -1,0 +1,114 @@
+# Архитектура
+
+## Стек
+
+- Vite + TypeScript (strict), без UI-фреймворка. Экраны — DOM-модули.
+- Vitest — unit-тесты. ESLint + Prettier.
+- `vite-plugin-pwa` — manifest и service worker.
+- Node-скрипт `scripts/build-poi.ts` (запуск через `tsx`) — выгрузка POI.
+- GitHub Pages + GitHub Actions — деплой и еженедельная пересборка POI.
+- GoatCounter — приватная аналитика событий.
+
+## Структура
+
+```
+scripts/build-poi.ts          выгрузка OSM → public/poi.json
+public/poi.json               данные мест (генерируется, коммитится)
+src/
+  main.ts                     точка входа, связывает модули
+  geo/                        haversine, bearing, кольцо, разница азимутов (чистые функции)
+  poi/                        типы и загрузка poi.json, проверка зоны покрытия
+  picker/                     выбор места, реролл, fallback (чистые функции, RNG инъектируется)
+  sensors/
+    position.ts               PositionSource: реальный (watchPosition) и симулятор
+    heading.ts                компас iOS/Android, GPS-курс, сглаживание, выбор режима
+  navigation/                 контроллер: расстояние, азимут стрелки, прибытие, тренд, Wake Lock
+  session/                    машина состояний + localStorage
+  i18n/                       словари ru/en, выбор языка
+  analytics/                  обёртка GoatCounter
+  ui/                         экраны и компоненты (стрелка, кнопки)
+.github/workflows/
+  deploy.yml                  lint + test + build → Pages
+  poi.yml                     cron раз в неделю: build-poi → commit, если есть diff
+```
+
+Чистые модули (`geo`, `picker`, `poi`, логика `navigation`, `session`) не обращаются к `window` и браузерным API
+напрямую. Браузерные зависимости передаются параметрами, чтобы их можно было тестировать.
+
+## Формат `public/poi.json`
+
+```json
+{
+  "version": 1,
+  "generatedAt": "2026-12-13T00:00:00Z",
+  "bbox": [40.06, 44.36, 40.25, 44.62],
+  "items": [[40.18123, 44.51456, 0, 3, "Кафе Х", "Cafe X", "Սրճարան X", "n123456"]]
+}
+```
+
+- `bbox` = `[minLat, minLon, maxLat, maxLon]`, вычисляется по фактическим данным.
+- Элемент: `[lat, lon, category, score, nameRu, nameEn, nameLocal, osmId]`.
+  - Координаты округлены до 5 знаков (~1 м).
+  - Имена — строка или `null`.
+  - `osmId` — тип (`n`/`w`/`r`) + id.
+- Категории: `0` — кафе, `1` — парк/сквер, `2` — арт/мурал, `3` — достопримечательность.
+
+## Выгрузка и скоринг POI (T03)
+
+- Область: административная граница Еревана в Overpass
+  (`area["boundary"="administrative"]["name:en"="Yerevan"]`; admin_level проверить при реализации).
+- Теги:
+
+  | Категория | Теги OSM |
+  |---|---|
+  | кафе | `amenity=cafe` |
+  | парк | `leisure=park\|garden` |
+  | арт | `tourism=artwork`, `amenity=fountain` |
+  | достопримечательность | `historic=*` (кроме `boundary_stone`), `tourism=attraction\|viewpoint`, `building` + `wikidata` |
+
+- Исключить: `access=private|no`, кафе с `brand=*`, безымянные объекты (кроме `artwork_type=mural`),
+  `garden` без имени.
+- Точка назначения:
+  - узел — сам узел;
+  - way или relation кроме парков — центроид;
+  - парк — ближайшая к центроиду точка контура (вход, а не середина пруда).
+- Дедупликация: одна категория, совпадающее имя, расстояние < 50 м — оставить запись с большим score.
+- Score (минимум 1): `1` база, `+3` wikidata/wikipedia, `+2` heritage, `+1` name, `+2` artwork_type=mural,
+  `+1` tourism=viewpoint.
+
+## Алгоритм выбора (T05)
+
+1. Кандидаты — места с `R − 0.5 ≤ d ≤ R + 0.5` км, не предлагавшиеся в текущей сессии.
+2. При реролле — только места с `angleDiff(bearing, prevBearing) ≥ 90°`. Если таких нет, порог 45°. Если и таких
+   нет, без ограничения по углу.
+3. Пусто — повтор шагов 1–2 с допуском ±1 км. Снова пусто — результат `none`.
+4. Взвешенный случайный выбор с весом = score.
+
+## Направление стрелки (T09, T11)
+
+- `arrowAngle = normalize(bearingToTarget − deviceHeading)`.
+- Heading устройства:
+  - iOS: `webkitCompassHeading`;
+  - остальные: событие `deviceorientationabsolute`, heading вычисляется из alpha/beta/gamma по формуле
+    compass heading из W3C DeviceOrientation spec;
+  - к результату добавляется `screen.orientation.angle`.
+- Сглаживание: экспоненциальное по единичному вектору (sin/cos), коэффициент ~0.2. Это корректно обрабатывает
+  переход 359°→0°.
+- Выбор режима:
+  - `compass` — валидный heading поступал за последние 2 с;
+  - `gps-course` — скорость ≥ 0.7 м/с (`coords.heading` или азимут между фиксами, разнесёнными ≥ 10 м);
+  - иначе `hot-cold`.
+- Тренд «теплее/холоднее»: изменение расстояния за последние ~20 с. Порог ±10 м, иначе «на месте».
+
+## Состояния сессии (T07)
+
+`idle → locating → (outOfZone | noCandidates | navigating) → (arrived | gaveUp) → idle`
+
+В localStorage (ключ `rw.session.v1`) хранится:
+`{ state, radiusKm, target, offeredIds[], startedAt, prevBearing }`.
+При загрузке `navigating` восстанавливается, если `startedAt` не старше 6 ч.
+
+## Аналитика (T12)
+
+События: `start:<radius>`, `reroll`, `arrive`, `give_up`, `out_of_zone`, `no_candidates`, `mode:<compass|gps|hot-cold>`.
+Никаких координат, id мест и расстояний.
