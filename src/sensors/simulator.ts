@@ -15,7 +15,7 @@ export type Scheduler = {
   clearInterval: (handle: unknown) => void;
 };
 
-const globalScheduler: Scheduler = {
+export const globalScheduler: Scheduler = {
   setInterval: (callback, ms) => globalThis.setInterval(callback, ms),
   clearInterval: (handle) => {
     globalThis.clearInterval(handle as ReturnType<typeof globalThis.setInterval>);
@@ -105,4 +105,5 @@ export class SimulatedPositionSource implements PositionSource {
   }
 }
 
+export { SimulatedCompassSource } from './simulator-compass';
 export { attachSimulatorControls, simulatorActionForKey } from './simulator-controls';

@@ -1,7 +1,20 @@
 import type { LatLon } from '../geo';
 import type { SimDirection, SimulatedPositionSource } from './simulator';
+import { SIM_ROTATION_STEP_DEG, type SimulatedCompassSource } from './simulator-compass';
 
-export type SimulatorAction = { type: 'move'; direction: SimDirection } | { type: 'teleport' };
+export type SimulatorAction =
+  | { type: 'move'; direction: SimDirection }
+  | { type: 'teleport' }
+  | { type: 'rotate'; deltaDeg: number }
+  | { type: 'toggleCompass' };
+
+export type SimulatorDevices = {
+  position: Pick<SimulatedPositionSource, 'move' | 'teleportTo'>;
+  compass: Pick<SimulatedCompassSource, 'rotate' | 'toggle'>;
+};
+
+const ROTATE_LEFT: SimulatorAction = { type: 'rotate', deltaDeg: -SIM_ROTATION_STEP_DEG };
+const ROTATE_RIGHT: SimulatorAction = { type: 'rotate', deltaDeg: SIM_ROTATION_STEP_DEG };
 
 const KEY_ACTIONS: Readonly<Record<string, SimulatorAction>> = {
   ArrowUp: { type: 'move', direction: 'north' },
@@ -13,6 +26,9 @@ const KEY_ACTIONS: Readonly<Record<string, SimulatorAction>> = {
   ArrowLeft: { type: 'move', direction: 'west' },
   KeyA: { type: 'move', direction: 'west' },
   KeyT: { type: 'teleport' },
+  KeyQ: ROTATE_LEFT,
+  KeyE: ROTATE_RIGHT,
+  KeyC: { type: 'toggleCompass' },
 };
 
 export function simulatorActionForKey(code: string): SimulatorAction | null {
@@ -30,28 +46,33 @@ function isEditable(target: EventTarget | null): boolean {
   return typeof element?.closest === 'function' && element.closest(EDITABLE_SELECTOR) !== null;
 }
 
-export type SimulatorControlsOptions = {
-  document: Document;
-  getTarget: () => LatLon | null;
-};
-
 export function applySimulatorAction(
-  simulator: Pick<SimulatedPositionSource, 'move' | 'teleportTo'>,
+  devices: SimulatorDevices,
   action: SimulatorAction,
   getTarget: () => LatLon | null,
 ): void {
-  if (action.type === 'move') {
-    simulator.move(action.direction);
-    return;
-  }
-  const target = getTarget();
-  if (target) {
-    simulator.teleportTo(target);
+  switch (action.type) {
+    case 'move':
+      devices.position.move(action.direction);
+      return;
+    case 'teleport': {
+      const target = getTarget();
+      if (target) {
+        devices.position.teleportTo(target);
+      }
+      return;
+    }
+    case 'rotate':
+      devices.compass.rotate(action.deltaDeg);
+      return;
+    case 'toggleCompass':
+      devices.compass.toggle();
+      return;
   }
 }
 
 export function handleSimulatorKey(
-  simulator: Pick<SimulatedPositionSource, 'move' | 'teleportTo'>,
+  devices: SimulatorDevices,
   event: KeyEventLike,
   getTarget: () => LatLon | null,
 ): boolean {
@@ -63,30 +84,62 @@ export function handleSimulatorKey(
     return false;
   }
   event.preventDefault();
-  applySimulatorAction(simulator, action, getTarget);
+  applySimulatorAction(devices, action, getTarget);
   return true;
 }
 
-const PANEL_BUTTONS: readonly { label: string; title: string; action: SimulatorAction }[] = [
-  { label: '↑', title: 'Move north', action: { type: 'move', direction: 'north' } },
-  { label: '←', title: 'Move west', action: { type: 'move', direction: 'west' } },
-  { label: 'T', title: 'Teleport to target', action: { type: 'teleport' } },
-  { label: '→', title: 'Move east', action: { type: 'move', direction: 'east' } },
-  { label: '↓', title: 'Move south', action: { type: 'move', direction: 'south' } },
+const PANEL_BUTTONS: readonly {
+  label: string;
+  title: string;
+  row: number;
+  column: number;
+  action: SimulatorAction;
+}[] = [
+  { label: '↺', title: 'Rotate left', row: 1, column: 1, action: ROTATE_LEFT },
+  {
+    label: '↑',
+    title: 'Move north',
+    row: 1,
+    column: 2,
+    action: { type: 'move', direction: 'north' },
+  },
+  { label: '↻', title: 'Rotate right', row: 1, column: 3, action: ROTATE_RIGHT },
+  {
+    label: '←',
+    title: 'Move west',
+    row: 2,
+    column: 1,
+    action: { type: 'move', direction: 'west' },
+  },
+  { label: 'T', title: 'Teleport to target', row: 2, column: 2, action: { type: 'teleport' } },
+  {
+    label: '→',
+    title: 'Move east',
+    row: 2,
+    column: 3,
+    action: { type: 'move', direction: 'east' },
+  },
+  { label: 'C', title: 'Toggle compass', row: 3, column: 1, action: { type: 'toggleCompass' } },
+  {
+    label: '↓',
+    title: 'Move south',
+    row: 3,
+    column: 2,
+    action: { type: 'move', direction: 'south' },
+  },
 ];
 
 function createPanel(
   doc: Document,
-  simulator: Pick<SimulatedPositionSource, 'move' | 'teleportTo'>,
+  devices: SimulatorDevices,
   getTarget: () => LatLon | null,
 ): HTMLElement {
   const panel = doc.createElement('div');
-  panel.setAttribute('data-testid', 'sim-panel');
   panel.setAttribute('aria-label', 'Position simulator');
   Object.assign(panel.style, {
     position: 'fixed',
     left: 'calc(8px + env(safe-area-inset-left))',
-    bottom: 'calc(8px + env(safe-area-inset-bottom))',
+    top: 'calc(8px + env(safe-area-inset-top))',
     zIndex: '1000',
     display: 'grid',
     gridTemplateColumns: 'repeat(3, 44px)',
@@ -95,8 +148,7 @@ function createPanel(
     borderRadius: '8px',
     background: 'rgb(0 0 0 / 0.55)',
   });
-  const gridAreas = ['2', '4', '5', '6', '8'];
-  PANEL_BUTTONS.forEach(({ label, title, action }, index) => {
+  for (const { label, title, row, column, action } of PANEL_BUTTONS) {
     const button = doc.createElement('button');
     button.type = 'button';
     button.textContent = label;
@@ -105,25 +157,30 @@ function createPanel(
     Object.assign(button.style, {
       width: '44px',
       height: '44px',
-      gridRow: String(Math.ceil(Number(gridAreas[index]) / 3)),
-      gridColumn: String(((Number(gridAreas[index]) - 1) % 3) + 1),
+      gridRow: String(row),
+      gridColumn: String(column),
     });
     button.addEventListener('click', () => {
-      applySimulatorAction(simulator, action, getTarget);
+      applySimulatorAction(devices, action, getTarget);
     });
     panel.append(button);
-  });
+  }
   return panel;
 }
 
+export type SimulatorControlsOptions = {
+  document: Document;
+  getTarget: () => LatLon | null;
+};
+
 export function attachSimulatorControls(
-  simulator: Pick<SimulatedPositionSource, 'move' | 'teleportTo'>,
+  devices: SimulatorDevices,
   { document: doc, getTarget }: SimulatorControlsOptions,
 ): () => void {
   const onKeyDown = (event: KeyboardEvent): void => {
-    handleSimulatorKey(simulator, event, getTarget);
+    handleSimulatorKey(devices, event, getTarget);
   };
-  const panel = createPanel(doc, simulator, getTarget);
+  const panel = createPanel(doc, devices, getTarget);
   doc.addEventListener('keydown', onKeyDown);
   doc.body.append(panel);
   return () => {

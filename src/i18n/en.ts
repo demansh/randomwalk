@@ -45,10 +45,11 @@ export const en: Messages = {
   'navigation.trend.colder': 'Colder',
   'navigation.trend.steady': 'Walk in any direction',
   'navigation.noCompass': 'Compass unavailable — the arrow will work while you walk',
+  'navigation.imprecise': 'Improving accuracy…',
   'navigation.reroll': 'Another place',
   'navigation.giveUp': 'Give up',
 
-  'giveUp.title': 'Give up?',
+  'giveUp.title': 'Give up? We will reveal the place and end the walk.',
   'giveUp.body': 'We will reveal the place and end the walk.',
   'giveUp.confirm': 'Reveal the place',
   'giveUp.cancel': 'Keep walking',
@@ -61,6 +62,7 @@ export const en: Messages = {
   'arrived.walkTime': 'The walk took {minutes} min',
 
   'common.retry': 'Try again',
+  'common.loading': 'Loading places…',
   'common.backToStart': 'Back to start',
   'common.newWalk': 'Another walk',
 

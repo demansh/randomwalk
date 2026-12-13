@@ -7,6 +7,12 @@ export {
   type LanguageListener,
   type LanguageStorage,
 } from './i18n';
-export { isLanguage, LANGUAGES, type Language, type MessageKey } from './messages';
+export {
+  isLanguage,
+  LANGUAGES,
+  type Language,
+  type MessageKey,
+  type PlainMessageKey,
+} from './messages';
 export { categoryLabel, placeName } from './place';
 export { translate } from './translate';

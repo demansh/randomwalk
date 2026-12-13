@@ -21,3 +21,7 @@ export type TranslateArgs<Key extends MessageKey> =
 
 export const isLanguage = (value: unknown): value is Language =>
   LANGUAGES.includes(value as Language);
+
+export type PlainMessageKey = {
+  [Key in MessageKey]: TranslateArgs<Key> extends [] ? Key : never;
+}[MessageKey];

@@ -43,10 +43,11 @@ export const ru = {
   'navigation.trend.colder': 'Холоднее',
   'navigation.trend.steady': 'Идите в любую сторону',
   'navigation.noCompass': 'Компас недоступен — стрелка будет работать, пока вы идёте',
+  'navigation.imprecise': 'Уточняем позицию…',
   'navigation.reroll': 'Другая точка',
   'navigation.giveUp': 'Сдаться',
 
-  'giveUp.title': 'Сдаться?',
+  'giveUp.title': 'Сдаться? Покажем, что это за место, и прогулка закончится.',
   'giveUp.body': 'Покажем, что это за место, и прогулка закончится.',
   'giveUp.confirm': 'Показать место',
   'giveUp.cancel': 'Идти дальше',
@@ -59,6 +60,7 @@ export const ru = {
   'arrived.walkTime': 'Прогулка заняла {minutes} мин',
 
   'common.retry': 'Повторить',
+  'common.loading': 'Загружаем места…',
   'common.backToStart': 'На главную',
   'common.newWalk': 'Ещё прогулку',
 

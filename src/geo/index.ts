@@ -1,5 +1,5 @@
 export type { Bbox, LatLon } from './types';
-export { angleDiff, normalizeDegrees, signedAngle } from './angles';
+export { angleDiff, normalizeDegrees, signedAngle, toDegrees, toRadians } from './angles';
 export {
   bearingDegrees,
   distanceMeters,

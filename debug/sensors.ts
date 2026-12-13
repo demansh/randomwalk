@@ -20,8 +20,12 @@ if (modeElement) {
   modeElement.textContent = `Source: ${selection.kind}. Keys: arrows/WASD move 5 m, T teleports to Cascade.`;
 }
 if (selection.kind === 'simulator') {
-  const { attachSimulatorControls } = await import('../src/sensors/simulator');
-  attachSimulatorControls(selection.source, { document, getTarget: () => CASCADE });
+  const { attachSimulatorControls, SimulatedCompassSource } =
+    await import('../src/sensors/simulator');
+  attachSimulatorControls(
+    { position: selection.source, compass: new SimulatedCompassSource() },
+    { document, getTarget: () => CASCADE },
+  );
 }
 selection.source.start(
   (fix) => {

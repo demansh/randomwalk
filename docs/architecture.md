@@ -104,15 +104,19 @@ src/
 - `arrowAngle = normalize(bearingToTarget − deviceHeading)`.
 - Heading устройства:
   - iOS: `webkitCompassHeading`;
-  - остальные: событие `deviceorientationabsolute`, heading вычисляется из alpha/beta/gamma по формуле
-    compass heading из W3C DeviceOrientation spec;
+  - остальные: событие `deviceorientationabsolute` (или `deviceorientation` с `absolute = true`), heading
+    вычисляется из alpha/beta/gamma. Формула W3C DeviceOrientation spec даёт направление «из спины» телефона и
+    вырождается, когда телефон лежит плоско. Поэтому берётся направление той оси устройства (верхний край или
+    спина), у которой больше горизонтальная проекция. При нулевом крене обе дают одно и то же;
   - к результату добавляется `screen.orientation.angle`.
 - Сглаживание: экспоненциальное по единичному вектору (sin/cos), коэффициент ~0.2. Это корректно обрабатывает
   переход 359°→0°.
 - Выбор режима:
   - `compass` — валидный heading поступал за последние 2 с;
-  - `gps-course` — скорость ≥ 0.7 м/с (`coords.heading` или азимут между фиксами, разнесёнными ≥ 10 м);
+  - `gps-course` — скорость ≥ 0.7 м/с (`coords.heading` или азимут между фиксами, разнесёнными ≥ 10 м)
+    и курс известен. Если `coords.speed` нет, скорость считается по фиксам;
   - иначе `hot-cold`.
+- `HeadingTracker` отдаёт подписчикам `{ mode, headingDeg | null, trend }` не чаще 10 раз в секунду.
 - Тренд «теплее/холоднее»: изменение расстояния за последние ~20 с. Порог ±10 м, иначе «на месте».
 
 ## Состояния сессии (T07)

@@ -3,7 +3,10 @@ import { handleSimulatorKey, simulatorActionForKey } from './simulator-controls'
 
 const TARGET = { lat: 40.191, lon: 44.5153 };
 
-const fakeSimulator = () => ({ move: vi.fn(), teleportTo: vi.fn() });
+const fakeSimulator = () => ({
+  position: { move: vi.fn(), teleportTo: vi.fn() },
+  compass: { rotate: vi.fn(), toggle: vi.fn() },
+});
 
 function keyEvent(code: string, overrides: Partial<KeyboardEvent> = {}) {
   return {
@@ -35,6 +38,14 @@ describe('simulatorActionForKey', () => {
     expect(simulatorActionForKey('KeyT')).toEqual({ type: 'teleport' });
   });
 
+  it.each([
+    ['KeyQ', { type: 'rotate', deltaDeg: -15 }],
+    ['KeyE', { type: 'rotate', deltaDeg: 15 }],
+    ['KeyC', { type: 'toggleCompass' }],
+  ])('maps %s to a compass action', (code, action) => {
+    expect(simulatorActionForKey(code)).toEqual(action);
+  });
+
   it('ignores other keys', () => {
     expect(simulatorActionForKey('KeyX')).toBeNull();
   });
@@ -51,7 +62,7 @@ describe('handleSimulatorKey', () => {
 
     // THEN the simulator moves and the browser does not scroll
     expect(handled).toBe(true);
-    expect(simulator.move).toHaveBeenCalledWith('north');
+    expect(simulator.position.move).toHaveBeenCalledWith('north');
     expect(event.preventDefault).toHaveBeenCalled();
   });
 
@@ -60,7 +71,7 @@ describe('handleSimulatorKey', () => {
 
     handleSimulatorKey(simulator, keyEvent('KeyT'), () => TARGET);
 
-    expect(simulator.teleportTo).toHaveBeenCalledWith(TARGET);
+    expect(simulator.position.teleportTo).toHaveBeenCalledWith(TARGET);
   });
 
   it('does nothing on T without a target', () => {
@@ -68,7 +79,7 @@ describe('handleSimulatorKey', () => {
 
     handleSimulatorKey(simulator, keyEvent('KeyT'), () => null);
 
-    expect(simulator.teleportTo).not.toHaveBeenCalled();
+    expect(simulator.position.teleportTo).not.toHaveBeenCalled();
   });
 
   it.each([{ altKey: true }, { ctrlKey: true }, { metaKey: true }])(
@@ -78,7 +89,7 @@ describe('handleSimulatorKey', () => {
       const event = keyEvent('KeyW', modifiers);
 
       expect(handleSimulatorKey(simulator, event, () => TARGET)).toBe(false);
-      expect(simulator.move).not.toHaveBeenCalled();
+      expect(simulator.position.move).not.toHaveBeenCalled();
       expect(event.preventDefault).not.toHaveBeenCalled();
     },
   );
@@ -90,7 +101,7 @@ describe('handleSimulatorKey', () => {
     expect(handleSimulatorKey(simulator, keyEvent('KeyW', { target: input }), () => TARGET)).toBe(
       false,
     );
-    expect(simulator.move).not.toHaveBeenCalled();
+    expect(simulator.position.move).not.toHaveBeenCalled();
   });
 
   it('handles keys on non-editable elements', () => {
@@ -100,6 +111,16 @@ describe('handleSimulatorKey', () => {
     expect(handleSimulatorKey(simulator, keyEvent('KeyD', { target: button }), () => TARGET)).toBe(
       true,
     );
+  });
+
+  it('rotates and toggles the simulated compass', () => {
+    const simulator = fakeSimulator();
+
+    handleSimulatorKey(simulator, keyEvent('KeyE'), () => TARGET);
+    handleSimulatorKey(simulator, keyEvent('KeyC'), () => TARGET);
+
+    expect(simulator.compass.rotate).toHaveBeenCalledWith(15);
+    expect(simulator.compass.toggle).toHaveBeenCalledOnce();
   });
 
   it('ignores unmapped keys', () => {
