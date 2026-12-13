@@ -12,6 +12,16 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: 'node',
       include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
+      coverage: {
+        enabled: true,
+        provider: 'v8',
+        include: ['src/**/*.ts', 'scripts/**/*.ts'],
+        exclude: ['**/*.test.ts', '**/index.ts', 'src/main.ts'],
+        reporter: ['text-summary', 'html'],
+        thresholds: {
+          'src/geo/**': { lines: 95 },
+        },
+      },
     },
   };
 });
