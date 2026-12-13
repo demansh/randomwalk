@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bearingDegrees, distanceMeters, isInBbox, isInRing } from './distance';
+import { bearingDegrees, distanceMeters, isInBbox, isInRing, offsetPoint } from './distance';
 import type { Bbox } from './types';
 
 const REPUBLIC_SQUARE = { lat: 40.1777, lon: 44.5126 };
@@ -105,5 +105,40 @@ describe('isInBbox', () => {
     // THEN the margin is converted using the latitude-dependent scale
     expect(isInBbox(point, YEREVAN_BBOX, 450)).toBe(true);
     expect(isInBbox(point, YEREVAN_BBOX, 400)).toBe(false);
+  });
+});
+
+describe('offsetPoint', () => {
+  it.each([0, 45, 90, 180, 270, 333])('moves 5 m at bearing %d', (bearing) => {
+    // GIVEN a start point in Yerevan
+    // WHEN moving 5 m in a direction
+    const moved = offsetPoint(REPUBLIC_SQUARE, 5, bearing);
+
+    // THEN the new point is 5 m away in that direction
+    expect(distanceMeters(REPUBLIC_SQUARE, moved)).toBeCloseTo(5, 6);
+    expect(bearingDegrees(REPUBLIC_SQUARE, moved)).toBeCloseTo(bearing, 3);
+  });
+
+  it('round-trips the Republic Square to Cascade reference', () => {
+    const distance = distanceMeters(REPUBLIC_SQUARE, CASCADE);
+    const bearing = bearingDegrees(REPUBLIC_SQUARE, CASCADE);
+
+    const moved = offsetPoint(REPUBLIC_SQUARE, distance, bearing);
+
+    expect(moved.lat).toBeCloseTo(CASCADE.lat, 9);
+    expect(moved.lon).toBeCloseTo(CASCADE.lon, 9);
+  });
+
+  it('returns the same point for zero distance', () => {
+    const moved = offsetPoint(CASCADE, 0, 123);
+
+    expect(moved.lat).toBeCloseTo(CASCADE.lat, 12);
+    expect(moved.lon).toBeCloseTo(CASCADE.lon, 12);
+  });
+
+  it('wraps longitude across the antimeridian', () => {
+    const moved = offsetPoint({ lat: 0, lon: 179.99999 }, 10, 90);
+
+    expect(moved.lon).toBeLessThan(-179.9);
   });
 });

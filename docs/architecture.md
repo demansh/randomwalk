@@ -17,11 +17,12 @@ scripts/poi/                  шаги выгрузки: overpass, normalize, fi
 public/poi.json               данные мест (генерируется, коммитится)
 src/
   main.ts                     точка входа, связывает модули
-  geo/                        haversine, bearing, кольцо, разница азимутов (чистые функции)
+  geo/                        haversine, bearing, смещение точки, кольцо, разница азимутов (чистые функции)
   poi/                        формат poi.json (общий со скриптом), загрузка, проверка зоны покрытия
   picker/                     выбор места, реролл, fallback (чистые функции, RNG инъектируется)
   sensors/
-    position.ts               PositionSource: реальный (watchPosition) и симулятор
+    position.ts               PositionSource: реальный (watchPosition), фабрика по ?sim
+    simulator*.ts             симулятор и его управление (отдельный чанк, грузится только по ?sim)
     heading.ts                компас iOS/Android, GPS-курс, сглаживание, выбор режима
   navigation/                 контроллер: расстояние, азимут стрелки, прибытие, тренд, Wake Lock
   session/                    машина состояний + localStorage

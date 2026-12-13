@@ -24,6 +24,27 @@ export function bearingDegrees(from: LatLon, to: LatLon): number {
   return normalizeDegrees(toDegrees(Math.atan2(y, x)));
 }
 
+export function offsetPoint(from: LatLon, distanceM: number, bearing: number): LatLon {
+  const angular = distanceM / EARTH_RADIUS_METERS;
+  const lat1 = toRadians(from.lat);
+  const lon1 = toRadians(from.lon);
+  const theta = toRadians(bearing);
+  const lat2 = Math.asin(
+    Math.sin(lat1) * Math.cos(angular) + Math.cos(lat1) * Math.sin(angular) * Math.cos(theta),
+  );
+  const lon2 =
+    lon1 +
+    Math.atan2(
+      Math.sin(theta) * Math.sin(angular) * Math.cos(lat1),
+      Math.cos(angular) - Math.sin(lat1) * Math.sin(lat2),
+    );
+  return { lat: toDegrees(lat2), lon: normalizeLongitude(toDegrees(lon2)) };
+}
+
+function normalizeLongitude(lon: number): number {
+  return ((((lon + 180) % 360) + 360) % 360) - 180;
+}
+
 export function isInRing(
   center: LatLon,
   point: LatLon,

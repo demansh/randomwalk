@@ -1,35 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { angleDiff, distanceMeters, type LatLon } from '../geo';
-import { toDegrees, toRadians } from '../geo/angles';
+import { angleDiff, distanceMeters, offsetPoint, type LatLon } from '../geo';
 import { parsePoiDataset, type OsmId, type Poi } from '../poi';
 import { pickTarget, type PickTargetParams } from './pick-target';
 import { mulberry32 } from './random';
 
 const CENTER: LatLon = { lat: 40.1777, lon: 44.5126 };
-const EARTH_RADIUS_METERS = 6_371_008.8;
-
-function offset(from: LatLon, distanceM: number, bearing: number): LatLon {
-  const angular = distanceM / EARTH_RADIUS_METERS;
-  const lat1 = toRadians(from.lat);
-  const lon1 = toRadians(from.lon);
-  const theta = toRadians(bearing);
-  const lat2 = Math.asin(
-    Math.sin(lat1) * Math.cos(angular) + Math.cos(lat1) * Math.sin(angular) * Math.cos(theta),
-  );
-  const lon2 =
-    lon1 +
-    Math.atan2(
-      Math.sin(theta) * Math.sin(angular) * Math.cos(lat1),
-      Math.cos(angular) - Math.sin(lat1) * Math.sin(lat2),
-    );
-  return { lat: toDegrees(lat2), lon: toDegrees(lon2) };
-}
 
 function poiAt(id: OsmId, distanceM: number, bearing: number, score = 1): Poi {
   return {
     id,
-    ...offset(CENTER, distanceM, bearing),
+    ...offsetPoint(CENTER, distanceM, bearing),
     category: 0,
     score,
     names: { ru: null, en: null, local: id },
