@@ -1,0 +1,77 @@
+export const ru = {
+  'app.title': 'RandomWalk',
+  'app.tagline': 'Прогулка-сюрприз по Еревану',
+
+  'language.label': 'Язык',
+  'language.ru': 'RU',
+  'language.en': 'EN',
+
+  'start.radiusLabel': 'Как далеко идём?',
+  'start.radiusOption': '{km} км',
+  'start.button': 'Старт',
+  'start.hint':
+    'Выберите расстояние — стрелка приведёт к интересному месту. Что это за место, узнаете на месте.',
+
+  'locating.title': 'Определяем, где вы…',
+  'locating.slow':
+    'Позиция долго не определяется. Проверьте, что геолокация включена, и выйдите на открытое место.',
+
+  'permission.title': 'Нет доступа к геолокации',
+  'permission.body':
+    'Без неё стрелка не сможет вести к месту. Ваша позиция никуда не отправляется и остаётся на телефоне.',
+  'permission.ios':
+    'iPhone: Настройки → Конфиденциальность и безопасность → Службы геолокации → Safari → «При использовании».',
+  'permission.android':
+    'Android: нажмите на значок слева от адреса сайта → Разрешения → Местоположение → Разрешить.',
+  'permission.unsupported': 'Этот браузер не умеет определять местоположение.',
+
+  'outOfZone.title': 'Пока работаем только в Ереване',
+  'outOfZone.body': 'Откройте приложение, когда будете в городе.',
+
+  'noCandidates.title': 'Рядом ничего не нашлось',
+  'noCandidates.body': 'Попробуйте выбрать другое расстояние.',
+  'noCandidates.action': 'Выбрать другой радиус',
+
+  'navigation.distanceLabel': 'До цели {distance}',
+  'navigation.arrowLabel': 'Направление к цели',
+  'navigation.accuracy': '±{meters} м',
+  'navigation.mode.compass': 'Компас',
+  'navigation.mode.gps': 'По движению',
+  'navigation.mode.hotCold': 'Начните идти',
+  'navigation.hint.startWalking': 'Начните идти, чтобы увидеть направление',
+  'navigation.trend.warmer': 'Теплее',
+  'navigation.trend.colder': 'Холоднее',
+  'navigation.trend.steady': 'Идите в любую сторону',
+  'navigation.noCompass': 'Компас недоступен — стрелка будет работать, пока вы идёте',
+  'navigation.reroll': 'Другая точка',
+  'navigation.giveUp': 'Сдаться',
+
+  'giveUp.title': 'Сдаться?',
+  'giveUp.body': 'Покажем, что это за место, и прогулка закончится.',
+  'giveUp.confirm': 'Показать место',
+  'giveUp.cancel': 'Идти дальше',
+
+  'revealed.title': 'Это было',
+  'revealed.openOsm': 'Открыть в OpenStreetMap',
+  'revealed.openGoogle': 'Открыть в Google Maps',
+
+  'arrived.title': 'Вы на месте!',
+  'arrived.walkTime': 'Прогулка заняла {minutes} мин',
+
+  'common.retry': 'Повторить',
+  'common.backToStart': 'На главную',
+  'common.newWalk': 'Ещё прогулку',
+
+  'error.dataLoad': 'Не удалось загрузить список мест. Проверьте подключение и попробуйте ещё раз.',
+  'error.generic': 'Что-то пошло не так. Попробуйте ещё раз.',
+
+  'category.0': 'Кафе',
+  'category.1': 'Парк',
+  'category.2': 'Арт-объект',
+  'category.3': 'Достопримечательность',
+
+  'unnamed.0': 'Кафе без названия',
+  'unnamed.1': 'Сквер',
+  'unnamed.2': 'Мурал',
+  'unnamed.3': 'Достопримечательность',
+} as const;
