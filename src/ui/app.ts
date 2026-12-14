@@ -2,7 +2,14 @@ import { bearingDegrees, distanceMeters, formatDistance } from '../geo';
 import { categoryLabel, createI18n, placeName, type I18n } from '../i18n';
 import { arrowAngle, createArrivalDetector, nextRotation } from '../navigation';
 import { pickTarget } from '../picker';
-import { isInCoverage, loadPoiDataset, type PoiDataset } from '../poi';
+import {
+  isInCoverage,
+  loadPoiDataset,
+  loadPoiDetails,
+  type OsmId,
+  type PoiDataset,
+  type PoiDetails,
+} from '../poi';
 import {
   createCompassSource,
   createHeadingTracker,
@@ -17,6 +24,7 @@ import { createSessionStore, type SessionState, type SessionStore } from '../ses
 import { button, h, link } from './dom';
 import { createArrivalSignal, createWakeLock } from './feedback';
 import { createNavigationView, type NavigationView } from './navigation-view';
+import { placeDetailsView } from './place-details';
 import { googleMapsUrl, navigationStatus, osmUrl, walkMinutes } from './status';
 
 export const RADIUS_OPTIONS_KM = [1, 2, 3, 5, 8] as const;
@@ -81,6 +89,13 @@ export async function startApp(root: HTMLElement, win: Window): Promise<void> {
     uiError = 'data';
     render();
   });
+
+  let detailsPromise: Promise<ReadonlyMap<OsmId, PoiDetails> | null> | null = null;
+  const loadDetails = () =>
+    (detailsPromise ??= loadPoiDetails(win.fetch.bind(win)).catch(() => {
+      detailsPromise = null;
+      return null;
+    }));
 
   const position: PositionSourceSelection = await createPositionSource(win.location.search);
   const simulator = position.kind === 'simulator' ? await import('../sensors/simulator') : null;
@@ -329,9 +344,19 @@ export async function startApp(root: HTMLElement, win: Window): Promise<void> {
 
   function placeBlock(state: Extract<SessionState, { target: unknown }>): HTMLElement[] {
     const lang = i18n.language;
+    const { poi } = state.target;
+    const name = placeName(poi, lang);
+    const detailsSlot = h('div', { class: 'place-details' });
+    void loadDetails().then((details) => {
+      const entry = details?.get(poi.id);
+      if (entry && detailsSlot.isConnected) {
+        detailsSlot.replaceChildren(...placeDetailsView(entry, name, i18n));
+      }
+    });
     return [
-      h('p', { class: 'place-name' }, placeName(state.target.poi, lang)),
-      h('p', { class: 'place-type' }, categoryLabel(state.target.poi.category, lang)),
+      h('p', { class: 'place-name' }, name),
+      h('p', { class: 'place-type' }, categoryLabel(poi.category, lang)),
+      detailsSlot,
     ];
   }
 

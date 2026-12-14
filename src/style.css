@@ -222,6 +222,53 @@ p {
   color: var(--muted);
 }
 
+.place-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.place-details:empty {
+  display: none;
+}
+
+.place-figure {
+  margin: 0;
+}
+
+.place-photo {
+  display: block;
+  width: 100%;
+  max-height: 45dvh;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.place-figure figcaption {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.credit-link {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.place-extract {
+  margin: 0;
+  text-align: left;
+  line-height: 1.45;
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+}
+
 [hidden] {
   display: none !important;
 }

@@ -90,6 +90,25 @@ src/
 - Score (минимум 1): `1` база, `+3` wikidata/wikipedia, `+2` heritage, `+1` name, `+2` artwork_type=mural,
   `+1` tourism=viewpoint.
 
+## Детали мест `public/poi-details.json` (T14)
+
+- Собирается в `build:poi` после `poi.json`: Wikidata `wbgetentities` (P18, sitelinks `ruwiki`/`enwiki`) →
+  Википедия `prop=extracts` (вступление, 2 предложения, plain text) → Commons `imageinfo/extmetadata`
+  (Artist без HTML, LicenseShortName). Только места с тегом `wikidata` (первое значение, если их несколько).
+- Сырые ответы — `.cache/wiki.json`. Ошибка Wikimedia: предупреждение, старый файл остаётся.
+- Формат (ключи отсортированы как `items` в `poi.json`; место без фото и статей не попадает в файл):
+
+  ```json
+  { "version": 1, "items": { "n123": {
+      "image": { "file": "Name.jpg", "credit": "Автор, CC BY-SA 4.0" },
+      "ru": { "title": "Статья", "extract": "Два предложения." },
+      "en": { "title": "Article", "extract": "Two sentences." } } } }
+  ```
+
+  Любое из полей `image`, `ru`, `en` может отсутствовать, `credit` может быть `null`.
+- Приложение грузит файл лениво на финальном экране. Фото — `commons.wikimedia.org/wiki/Special:FilePath/<file>?width=640`,
+  подпись ведёт на страницу файла. Текст — на языке интерфейса, иначе на другом.
+
 ## Алгоритм выбора (T05)
 
 1. Кандидаты — места с `R − 0.5 ≤ d ≤ R + 0.5` км, не предлагавшиеся в текущей сессии.

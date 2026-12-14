@@ -59,6 +59,10 @@ export const ru = {
   'arrived.title': 'Вы на месте!',
   'arrived.walkTime': 'Прогулка заняла {minutes} мин',
 
+  'details.photoCredit': 'Фото: {credit}',
+  'details.photoSource': 'Фото: Wikimedia Commons',
+  'details.readMore': 'Читать в Википедии',
+
   'common.retry': 'Повторить',
   'common.loading': 'Загружаем места…',
   'common.backToStart': 'На главную',

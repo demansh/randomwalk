@@ -32,6 +32,10 @@ export function button(
   return element;
 }
 
-export function link(label: string, href: string): HTMLAnchorElement {
-  return h('a', { class: 'btn btn-secondary', href, target: '_blank', rel: 'noopener' }, label);
+export function link(
+  label: string,
+  href: string,
+  className = 'btn btn-secondary',
+): HTMLAnchorElement {
+  return h('a', { class: className, href, target: '_blank', rel: 'noopener' }, label);
 }

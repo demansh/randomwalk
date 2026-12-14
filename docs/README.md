@@ -34,6 +34,7 @@
 | T11 | [Контроллер навигации: прибытие, Wake Lock](tasks/T11-navigation.md) | T10 | in-progress |
 | T12 | [Приватная аналитика](tasks/T12-analytics.md) | T10 | todo |
 | T13 | [PWA/offline и полевое тестирование](tasks/T13-pwa-field-test.md) | T11, T12 | todo |
+| T14 | [Фото и описание места из Wikidata](tasks/T14-wiki-details.md) | T03, T10 | done |
 
 ## Текущее состояние (2026-12-14)
 

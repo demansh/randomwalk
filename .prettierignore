@@ -5,3 +5,4 @@ package-lock.json
 public/poi.json
 *.md
 .cache
+public/poi-details.json

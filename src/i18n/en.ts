@@ -59,6 +59,9 @@ export const en: Messages = {
   'revealed.openGoogle': 'Open in Google Maps',
 
   'arrived.title': 'You are there!',
+  'details.photoCredit': 'Photo: {credit}',
+  'details.photoSource': 'Photo: Wikimedia Commons',
+  'details.readMore': 'Read on Wikipedia',
   'arrived.walkTime': 'The walk took {minutes} min',
 
   'common.retry': 'Try again',

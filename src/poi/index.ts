@@ -18,3 +18,19 @@ export {
   type PoiDataset,
   type PoiNames,
 } from './dataset';
+export {
+  articleFor,
+  commonsFilePageUrl,
+  commonsImageUrl,
+  loadPoiDetails,
+  parsePoiDetails,
+  POI_DETAILS_FILE_NAME,
+  POI_DETAILS_VERSION,
+  WIKI_LANGUAGES,
+  wikipediaUrl,
+  type PoiArticle,
+  type PoiDetails,
+  type PoiDetailsJson,
+  type PoiImage,
+  type WikiLanguage,
+} from './details';

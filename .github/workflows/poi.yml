@@ -37,10 +37,11 @@ jobs:
         env:
           OVERPASS_URL: ${{ inputs.overpass_url }}
       - id: diff
-        name: Compare items with the committed dataset
+        name: Compare items and details with the committed files
         run: |
-          if cmp -s <(git show HEAD:public/poi.json | jq -c .items) <(jq -c .items public/poi.json); then
-            echo "Places unchanged, skipping commit"
+          if cmp -s <(git show HEAD:public/poi.json | jq -c .items) <(jq -c .items public/poi.json) \
+            && git diff --quiet -- public/poi-details.json; then
+            echo "Places and details unchanged, skipping commit"
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -51,7 +52,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add public/poi.json
+          git add public/poi.json public/poi-details.json
           git commit -m 'chore(poi): weekly refresh'
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
