@@ -4,7 +4,10 @@ import type { OsmTags, OverpassElement, OverpassRelation, PoiCandidate } from '.
 
 const EXCLUDED_HISTORIC = new Set(['boundary_stone', 'no']);
 const PARK_LEISURE = new Set(['park', 'garden']);
-const LANDMARK_TOURISM = new Set(['attraction', 'viewpoint']);
+const ART_TOURISM = new Set(['artwork', 'gallery']);
+const ART_AMENITY = new Set(['fountain', 'arts_centre']);
+const LANDMARK_TOURISM = new Set(['attraction', 'viewpoint', 'museum']);
+const LANDMARK_AMENITY = new Set(['place_of_worship', 'theatre', 'cinema', 'marketplace']);
 const OUTER_ROLES = new Set(['outer', '']);
 const OSM_TYPE_PREFIX = { node: 'n', way: 'w', relation: 'r' } as const;
 
@@ -13,20 +16,20 @@ function isOfficeOrEmbassy(tags: OsmTags): boolean {
 }
 
 export function categorize(tags: OsmTags): PoiCategory | null {
-  if (tags.amenity === 'cafe') {
-    return PoiCategory.Cafe;
-  }
   if (tags.leisure !== undefined && PARK_LEISURE.has(tags.leisure)) {
     return PoiCategory.Park;
   }
-  if (tags.tourism === 'artwork' || tags.amenity === 'fountain') {
+  const isArtTourism = tags.tourism !== undefined && ART_TOURISM.has(tags.tourism);
+  const isArtAmenity = tags.amenity !== undefined && ART_AMENITY.has(tags.amenity);
+  if (isArtTourism || isArtAmenity) {
     return PoiCategory.Art;
   }
   const isHistoric = tags.historic !== undefined && !EXCLUDED_HISTORIC.has(tags.historic);
   const isLandmarkTourism = tags.tourism !== undefined && LANDMARK_TOURISM.has(tags.tourism);
+  const isLandmarkAmenity = tags.amenity !== undefined && LANDMARK_AMENITY.has(tags.amenity);
   const isNotableBuilding =
     tags.building !== undefined && tags.wikidata !== undefined && !isOfficeOrEmbassy(tags);
-  if (isHistoric || isLandmarkTourism || isNotableBuilding) {
+  if (isHistoric || isLandmarkTourism || isLandmarkAmenity || isNotableBuilding) {
     return PoiCategory.Landmark;
   }
   return null;

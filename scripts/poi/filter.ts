@@ -1,4 +1,3 @@
-import { PoiCategory } from '../../src/poi';
 import type { PoiCandidate } from './types';
 
 const RESTRICTED_ACCESS = new Set(['private', 'no']);
@@ -12,11 +11,8 @@ export function isMural(candidate: PoiCandidate): boolean {
 }
 
 export function isAllowed(candidate: PoiCandidate): boolean {
-  const { access, brand } = candidate.tags;
+  const { access } = candidate.tags;
   if (access !== undefined && RESTRICTED_ACCESS.has(access)) {
-    return false;
-  }
-  if (candidate.category === PoiCategory.Cafe && brand !== undefined) {
     return false;
   }
   return hasName(candidate) || isMural(candidate);

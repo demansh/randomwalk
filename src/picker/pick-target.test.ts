@@ -11,7 +11,7 @@ function poiAt(id: OsmId, distanceM: number, bearing: number, score = 1): Poi {
   return {
     id,
     ...offsetPoint(CENTER, distanceM, bearing),
-    category: 0,
+    category: 3,
     score,
     names: { ru: null, en: null, local: id },
   };

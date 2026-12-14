@@ -31,7 +31,7 @@ describe('dedupe', () => {
   it('keeps both when categories differ', () => {
     const pois = [
       scored({ osmId: 'n1', point: HERE }),
-      scored({ osmId: 'n2', point: NEAR, category: PoiCategory.Landmark }),
+      scored({ osmId: 'n2', point: NEAR, category: PoiCategory.Art }),
     ];
 
     expect(ids(dedupe(pois))).toEqual(['n1', 'n2']);

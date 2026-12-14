@@ -3,7 +3,6 @@ import type { Bbox } from '../geo';
 export const POI_DATASET_VERSION = 1;
 
 export const PoiCategory = {
-  Cafe: 0,
   Park: 1,
   Art: 2,
   Landmark: 3,

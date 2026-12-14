@@ -14,7 +14,6 @@ export const MIN_POIS_PER_CATEGORY = 1;
 const COORDINATE_DECIMALS = 5;
 
 export const CATEGORY_NAMES: Readonly<Record<PoiCategory, string>> = {
-  0: 'cafe',
   1: 'park',
   2: 'art',
   3: 'landmark',

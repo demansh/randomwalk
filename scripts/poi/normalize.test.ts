@@ -15,16 +15,23 @@ const sampleElement = (osmType: OverpassElement['type'], id: number): OverpassEl
 
 describe('categorize', () => {
   it.each([
-    [{ amenity: 'cafe' }, PoiCategory.Cafe],
+    [{ amenity: 'cafe' }, null],
     [{ leisure: 'park' }, PoiCategory.Park],
     [{ leisure: 'garden' }, PoiCategory.Park],
     [{ tourism: 'artwork' }, PoiCategory.Art],
+    [{ tourism: 'gallery' }, PoiCategory.Art],
+    [{ amenity: 'arts_centre' }, PoiCategory.Art],
     [{ amenity: 'fountain' }, PoiCategory.Art],
     [{ historic: 'memorial' }, PoiCategory.Landmark],
     [{ tourism: 'attraction' }, PoiCategory.Landmark],
     [{ tourism: 'viewpoint' }, PoiCategory.Landmark],
     [{ building: 'yes', wikidata: 'Q1' }, PoiCategory.Landmark],
-    [{ amenity: 'cafe', historic: 'building' }, PoiCategory.Cafe],
+    [{ tourism: 'museum' }, PoiCategory.Landmark],
+    [{ amenity: 'place_of_worship' }, PoiCategory.Landmark],
+    [{ amenity: 'theatre' }, PoiCategory.Landmark],
+    [{ amenity: 'cinema' }, PoiCategory.Landmark],
+    [{ amenity: 'marketplace' }, PoiCategory.Landmark],
+    [{ amenity: 'cafe', historic: 'building' }, PoiCategory.Landmark],
     [{ leisure: 'park', historic: 'yes' }, PoiCategory.Park],
     [{ tourism: 'artwork', historic: 'memorial' }, PoiCategory.Art],
     [{ historic: 'boundary_stone' }, null],
@@ -49,7 +56,7 @@ describe('categorize', () => {
 
 describe('destinationPoint', () => {
   it('uses the node itself', () => {
-    expect(destinationPoint(sampleElement('node', 1), PoiCategory.Cafe)).toEqual({
+    expect(destinationPoint(sampleElement('node', 1), PoiCategory.Landmark)).toEqual({
       lat: 40.18,
       lon: 44.51,
     });
@@ -107,7 +114,7 @@ describe('normalize', () => {
   it('builds a candidate with names and osm id', () => {
     expect(normalize(sampleElement('node', 15))).toEqual({
       osmId: 'n15',
-      category: PoiCategory.Cafe,
+      category: PoiCategory.Landmark,
       point: { lat: 40.188, lon: 44.52 },
       nameRu: 'Старое кафе',
       nameEn: null,
@@ -122,7 +129,7 @@ describe('normalize', () => {
       id: 1,
       lat: 40,
       lon: 44,
-      tags: { amenity: 'cafe', name: '  ' },
+      tags: { tourism: 'museum', name: '  ' },
     };
 
     expect(normalize(element)?.nameLocal).toBeNull();

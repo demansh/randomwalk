@@ -13,8 +13,8 @@
       "lat": 40.18,
       "lon": 44.51,
       "tags": {
-        "amenity": "cafe",
-        "name": "Cafe A"
+        "tourism": "museum",
+        "name": "Museum A"
       }
     },
     {
@@ -34,7 +34,7 @@
       "lat": 40.18,
       "lon": 44.512,
       "tags": {
-        "amenity": "cafe",
+        "tourism": "museum",
         "name": "Club",
         "access": "private"
       }
@@ -45,7 +45,7 @@
       "lat": 40.18,
       "lon": 44.513,
       "tags": {
-        "amenity": "cafe"
+        "amenity": "place_of_worship"
       }
     },
     {

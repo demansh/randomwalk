@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PoiCategory, type PoiNames } from '../poi';
 import { categoryLabel, placeName } from './place';
 
-const poi = (names: Partial<PoiNames>, category: PoiCategory = PoiCategory.Cafe) => ({
+const poi = (names: Partial<PoiNames>, category: PoiCategory = PoiCategory.Landmark) => ({
   category,
   names: { ru: null, en: null, local: null, ...names },
 });
@@ -34,7 +34,7 @@ describe('placeName', () => {
     expect(placeName(mural, 'en')).toBe('Mural');
   });
 
-  it.each([PoiCategory.Cafe, PoiCategory.Park, PoiCategory.Landmark])(
+  it.each([PoiCategory.Park, PoiCategory.Art, PoiCategory.Landmark])(
     'has an unnamed label for category %d',
     (category) => {
       expect(placeName(poi({}, category), 'ru')).not.toBe('');
@@ -45,7 +45,6 @@ describe('placeName', () => {
 
 describe('categoryLabel', () => {
   it.each([
-    [PoiCategory.Cafe, 'Кафе', 'Café'],
     [PoiCategory.Park, 'Парк', 'Park'],
     [PoiCategory.Art, 'Арт-объект', 'Artwork'],
     [PoiCategory.Landmark, 'Достопримечательность', 'Landmark'],

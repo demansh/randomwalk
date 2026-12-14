@@ -12,7 +12,7 @@ const REAL_JSON: unknown = JSON.parse(
   readFileSync(new URL('../../public/poi.json', import.meta.url), 'utf8'),
 );
 
-const VALID_ITEM: readonly unknown[] = [40.18, 44.51, 0, 2, 'Кафе', 'Cafe', 'Սրճարան', 'n1'];
+const VALID_ITEM: readonly unknown[] = [40.18, 44.51, 3, 2, 'Кафе', 'Cafe', 'Սրճարան', 'n1'];
 
 const datasetWith = (overrides: Record<string, unknown>): Record<string, unknown> => ({
   version: 1,
@@ -56,7 +56,7 @@ describe('parsePoiDataset', () => {
         id: 'n1',
         lat: 40.18,
         lon: 44.51,
-        category: 0,
+        category: 3,
         score: 2,
         names: { ru: 'Кафе', en: 'Cafe', local: 'Սրճարան' },
       },
@@ -76,6 +76,7 @@ describe('parsePoiDataset', () => {
     ['an out-of-range latitude', withItem(0, 91), /items\[0\]: invalid coordinates/],
     ['an out-of-range longitude', withItem(1, -181), /items\[0\]: invalid coordinates/],
     ['an unknown category', withItem(2, 4), /unknown category 4/],
+    ['the removed cafe category', withItem(2, 0), /unknown category 0/],
     ['a zero score', withItem(3, 0), /score must be an integer >= 1, got 0/],
     ['a fractional score', withItem(3, 1.5), /score must be/],
     ['a numeric name', withItem(4, 5), /names must be/],

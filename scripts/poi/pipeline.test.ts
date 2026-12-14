@@ -8,12 +8,12 @@ describe('buildPois', () => {
     // WHEN running the whole pipeline
     const pois = buildPois(loadSample());
 
-    // THEN exclusions and duplicates are gone and the rest is sorted by osm id
+    // THEN exclusions, cafes and duplicates are gone and the rest is sorted by osm id
     expect(pois.map(({ osmId, category, score }) => [osmId, category, score])).toEqual([
-      ['n1', 0, 2],
+      ['n1', 3, 2],
       ['n8', 3, 7],
       ['n9', 3, 3],
-      ['n15', 0, 2],
+      ['n15', 3, 2],
       ['w5', 1, 2],
       ['w6', 2, 3],
       ['w10', 3, 5],

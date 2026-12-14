@@ -22,7 +22,7 @@ describe('toDataset', () => {
       generatedAt: TIMESTAMP,
       bbox: [40.17, 44.51457, 40.18123, 44.52],
       items: [
-        [40.18123, 44.51457, 0, 1, 'Р', null, 'Name', 'n1'],
+        [40.18123, 44.51457, 3, 1, 'Р', null, 'Name', 'n1'],
         [40.17, 44.52, 1, 1, null, null, 'Name', 'w2'],
       ],
     });
@@ -59,33 +59,25 @@ describe('validatePois', () => {
     );
 
   it('accepts enough places in every category', () => {
-    const pois = [
-      PoiCategory.Cafe,
-      PoiCategory.Park,
-      PoiCategory.Art,
-      PoiCategory.Landmark,
-    ].flatMap((category) => many(MIN_TOTAL_POIS / 4, category));
+    const pois = [PoiCategory.Park, PoiCategory.Art, PoiCategory.Landmark].flatMap((category) =>
+      many(MIN_TOTAL_POIS / 3, category),
+    );
 
     expect(validatePois(pois)).toEqual([]);
   });
 
   it('reports too few places and empty categories', () => {
-    expect(validatePois(many(10, PoiCategory.Cafe))).toEqual([
+    expect(validatePois(many(10, PoiCategory.Park))).toEqual([
       'Only 10 places, expected at least 300',
-      'Category park has 0 places',
       'Category art has 0 places',
       'Category landmark has 0 places',
     ]);
   });
 
   it('reports a single empty category even when the total is large', () => {
-    const pois = [
-      ...many(300, PoiCategory.Cafe),
-      ...many(1, PoiCategory.Park),
-      ...many(1, PoiCategory.Art),
-    ];
+    const pois = [...many(300, PoiCategory.Landmark), ...many(1, PoiCategory.Park)];
 
-    expect(validatePois(pois)).toEqual(['Category landmark has 0 places']);
+    expect(validatePois(pois)).toEqual(['Category art has 0 places']);
   });
 });
 
@@ -93,7 +85,7 @@ describe('summarize', () => {
   it('reports counts per category, score distribution and sizes', () => {
     const dataset = toDataset(
       [
-        scored({ osmId: 'n1', score: 2 }),
+        scored({ osmId: 'n1', score: 2, category: PoiCategory.Park }),
         scored({ osmId: 'n2', score: 2, category: PoiCategory.Art }),
         scored({ osmId: 'n3', score: 7, category: PoiCategory.Landmark }),
       ],
@@ -102,7 +94,7 @@ describe('summarize', () => {
 
     expect(summarize(dataset, 2048, 512)).toBe(
       [
-        'places: 3 (cafe=1 park=0 art=1 landmark=1)',
+        'places: 3 (park=1 art=1 landmark=1)',
         'scores: 2:2 7:1',
         'size: 2.0 KB raw, 0.5 KB gzip',
         `data timestamp: ${TIMESTAMP}`,

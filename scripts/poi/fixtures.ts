@@ -15,7 +15,7 @@ export function candidate(
 ): PoiCandidate {
   return {
     osmId: 'n1',
-    category: PoiCategory.Cafe,
+    category: PoiCategory.Landmark,
     point: { lat: 40.18, lon: 44.51 },
     nameRu: null,
     nameEn: null,

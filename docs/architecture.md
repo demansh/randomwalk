@@ -56,7 +56,8 @@ src/
   - Координаты округлены до 5 знаков (~1 м).
   - Имена — строка или `null`.
   - `osmId` — тип (`n`/`w`/`r`) + id.
-- Категории: `0` — кафе, `1` — парк/сквер, `2` — арт/мурал, `3` — достопримечательность.
+- Категории: `1` — парк/сквер, `2` — арт/мурал/галерея, `3` — достопримечательность. Код `0` (бывшие кафе) не
+  используется и в датасете не встречается.
 
 ## Выгрузка и скоринг POI (T03)
 
@@ -69,16 +70,15 @@ src/
 
   | Категория | Теги OSM |
   |---|---|
-  | кафе | `amenity=cafe` |
   | парк | `leisure=park\|garden` |
-  | арт | `tourism=artwork`, `amenity=fountain` |
-  | достопримечательность | `historic=*` (кроме `boundary_stone`), `tourism=attraction\|viewpoint`, `building` + `wikidata`¹ |
+  | арт | `tourism=artwork\|gallery`, `amenity=fountain\|arts_centre` |
+  | достопримечательность | `historic=*` (кроме `boundary_stone`), `tourism=attraction\|viewpoint`, `building` + `wikidata`¹, `amenity=place_of_worship\|theatre\|cinema\|marketplace`, `tourism=museum` |
 
 - ¹ Кроме зданий с `office=*`, `diplomatic=*` или `amenity=embassy` (посольства, офисы). Исключение касается только
   правила `building` + `wikidata`: здание с `historic=*` или `tourism=attraction` остаётся достопримечательностью.
-- Если объект подходит под несколько категорий, берётся первая по порядку: кафе → парк → арт →
+- Если объект подходит под несколько категорий, берётся первая по порядку: парк → арт →
   достопримечательность. `historic=no` не считается достопримечательностью.
-- Исключить: `access=private|no`, кафе с `brand=*`, безымянные объекты (кроме `artwork_type=mural`),
+- Исключить: `access=private|no`, безымянные объекты (кроме `artwork_type=mural`),
   `garden` без имени.
 - Точка назначения:
   - узел — сам узел;

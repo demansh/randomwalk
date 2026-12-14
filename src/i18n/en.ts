@@ -69,12 +69,10 @@ export const en: Messages = {
   'error.dataLoad': 'Could not load the list of places. Check your connection and try again.',
   'error.generic': 'Something went wrong. Please try again.',
 
-  'category.0': 'Café',
   'category.1': 'Park',
   'category.2': 'Artwork',
   'category.3': 'Landmark',
 
-  'unnamed.0': 'Unnamed café',
   'unnamed.1': 'Small park',
   'unnamed.2': 'Mural',
   'unnamed.3': 'Landmark',

@@ -16,14 +16,8 @@ describe('isAllowed', () => {
     expect(isAllowed(candidate({ tags: { access: 'yes' } }))).toBe(true);
   });
 
-  it('excludes branded cafes', () => {
-    expect(isAllowed(candidate({ tags: { brand: 'Chain' } }))).toBe(false);
-  });
-
-  it('keeps branded places that are not cafes', () => {
-    expect(isAllowed(candidate({ category: PoiCategory.Landmark, tags: { brand: 'X' } }))).toBe(
-      true,
-    );
+  it('keeps branded places', () => {
+    expect(isAllowed(candidate({ tags: { brand: 'X' } }))).toBe(true);
   });
 
   it('excludes unnamed places', () => {
@@ -31,8 +25,8 @@ describe('isAllowed', () => {
   });
 
   it.each([
-    ['nameRu', { nameRu: 'Кафе' }],
-    ['nameEn', { nameEn: 'Cafe' }],
+    ['nameRu', { nameRu: 'Музей' }],
+    ['nameEn', { nameEn: 'Museum' }],
   ])('accepts a place named only by %s', (_field, names) => {
     expect(isAllowed(candidate({ nameLocal: null, ...names }))).toBe(true);
   });

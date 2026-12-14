@@ -9,7 +9,7 @@ export const poi = (id: Poi['id'] = 'n1'): Poi => ({
   id,
   lat: 40.18,
   lon: 44.51,
-  category: 0,
+  category: 3,
   score: 2,
   names: { ru: 'Кафе', en: 'Cafe', local: null },
 });
