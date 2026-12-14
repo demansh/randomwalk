@@ -8,6 +8,7 @@ export type NavigationViewModel = {
   statusText: string;
   trendText: string | null;
   hintText: string | null;
+  showEnableCompass: boolean;
 };
 
 export type NavigationView = {
@@ -18,18 +19,67 @@ export type NavigationView = {
 const ARROW_SVG =
   '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 L82 88 L50 70 L18 88 Z"/></svg>';
 
-export function createNavigationView(labels: {
+export type NavigationViewLabels = {
   reroll: string;
   giveUp: string;
+  enableCompass: string;
+  giveUpTitle: string;
+  giveUpBody: string;
+  giveUpConfirm: string;
+  giveUpCancel: string;
   onReroll: () => void;
   onGiveUp: () => void;
-}): NavigationView {
+  onEnableCompass: () => void;
+};
+
+export function createNavigationView(labels: NavigationViewLabels): NavigationView {
   const arrow = h('div', { class: 'arrow', role: 'img' });
   arrow.innerHTML = ARROW_SVG;
   const trend = h('p', { class: 'trend' });
   const distance = h('p', { class: 'distance', 'aria-live': 'polite' });
   const status = h('p', { class: 'status' });
   const hint = h('p', { class: 'hint' });
+  const enableCompass = button(labels.enableCompass, labels.onEnableCompass, 'primary');
+  enableCompass.hidden = true;
+
+  const actions = h('div', { class: 'actions' });
+  const confirmPanel = h('div', { class: 'confirm-panel', role: 'alertdialog' });
+  confirmPanel.hidden = true;
+
+  const setConfirming = (isConfirming: boolean): void => {
+    actions.hidden = isConfirming;
+    confirmPanel.hidden = !isConfirming;
+  };
+
+  actions.append(
+    button(labels.reroll, labels.onReroll, 'secondary'),
+    button(
+      labels.giveUp,
+      () => {
+        setConfirming(true);
+      },
+      'secondary',
+    ),
+  );
+  const confirmTitleId = 'give-up-title';
+  confirmPanel.setAttribute('aria-labelledby', confirmTitleId);
+  confirmPanel.append(
+    h('p', { class: 'confirm-title', id: confirmTitleId }, labels.giveUpTitle),
+    h('p', {}, labels.giveUpBody),
+    h(
+      'div',
+      { class: 'actions' },
+      button(
+        labels.giveUpCancel,
+        () => {
+          setConfirming(false);
+        },
+        'secondary',
+      ),
+      button(labels.giveUpConfirm, labels.onGiveUp, 'primary'),
+    ),
+  );
+
   const element = h(
     'section',
     { class: 'screen screen-navigation' },
@@ -37,12 +87,9 @@ export function createNavigationView(labels: {
     distance,
     status,
     hint,
-    h(
-      'div',
-      { class: 'actions' },
-      button(labels.reroll, labels.onReroll, 'secondary'),
-      button(labels.giveUp, labels.onGiveUp, 'secondary'),
-    ),
+    enableCompass,
+    actions,
+    confirmPanel,
   );
 
   return {
@@ -60,6 +107,7 @@ export function createNavigationView(labels: {
       trend.textContent = model.trendText ?? '';
       hint.hidden = model.hintText === null;
       hint.textContent = model.hintText ?? '';
+      enableCompass.hidden = !model.showEnableCompass;
     },
   };
 }

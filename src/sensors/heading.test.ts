@@ -5,10 +5,21 @@ import {
   createCompassSource,
   createHeadingTracker,
   headingFromReading,
+  isOrientationPermissionRequired,
   requestOrientationPermission,
   type OrientationReading,
 } from './heading';
 import type { PositionFix } from './position';
+
+describe('isOrientationPermissionRequired', () => {
+  it.each([
+    ['absent API', undefined, false],
+    ['no requestPermission', {}, false],
+    ['iOS-style requestPermission', { requestPermission: () => Promise.resolve('granted') }, true],
+  ])('%s → %s', (_case, orientationEvent, expected) => {
+    expect(isOrientationPermissionRequired(orientationEvent)).toBe(expected);
+  });
+});
 
 describe('requestOrientationPermission', () => {
   it('is not required when the API is absent', async () => {

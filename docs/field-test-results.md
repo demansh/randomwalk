@@ -29,3 +29,5 @@
   не грузится и не кэшируется.
 - Офлайн → перезагрузка → старт → навигация → «Сдаться»: работает, текст из Википедии есть, фото скрыто.
 - Новый `poi.json` после передеплоя виден уже при следующем открытии онлайн.
+- Прод (2026-12-14, Lighthouse 13.8, mobile): Performance 100, Accessibility 100, Best Practices 100, SEO 100.
+  Lighthouse 13 убрал категорию PWA; installability проверена через CDP `Page.getInstallabilityErrors` — ошибок нет.

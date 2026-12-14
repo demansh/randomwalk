@@ -17,6 +17,13 @@ export type OrientationPermission = 'granted' | 'denied' | 'not-required';
 
 type PermissionRequester = { requestPermission?: () => Promise<string> };
 
+export function isOrientationPermissionRequired(
+  orientationEvent: PermissionRequester | undefined = globalThis.DeviceOrientationEvent as
+    PermissionRequester | undefined,
+): boolean {
+  return typeof orientationEvent?.requestPermission === 'function';
+}
+
 export function requestOrientationPermission(
   orientationEvent: PermissionRequester | undefined = globalThis.DeviceOrientationEvent as
     PermissionRequester | undefined,

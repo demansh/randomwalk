@@ -20,6 +20,7 @@ export {
   createCompassSource,
   createHeadingTracker,
   headingFromReading,
+  isOrientationPermissionRequired,
   requestOrientationPermission,
   type HeadingSource,
   type HeadingState,

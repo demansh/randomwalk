@@ -48,8 +48,9 @@ export const en: Messages = {
   'navigation.imprecise': 'Improving accuracy…',
   'navigation.reroll': 'Another place',
   'navigation.giveUp': 'Give up',
+  'navigation.enableCompass': 'Enable compass',
 
-  'giveUp.title': 'Give up? We will reveal the place and end the walk.',
+  'giveUp.title': 'Give up?',
   'giveUp.body': 'We will reveal the place and end the walk.',
   'giveUp.confirm': 'Reveal the place',
   'giveUp.cancel': 'Keep walking',

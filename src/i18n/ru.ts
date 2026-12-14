@@ -46,8 +46,9 @@ export const ru = {
   'navigation.imprecise': 'Уточняем позицию…',
   'navigation.reroll': 'Другая точка',
   'navigation.giveUp': 'Сдаться',
+  'navigation.enableCompass': 'Включить компас',
 
-  'giveUp.title': 'Сдаться? Покажем, что это за место, и прогулка закончится.',
+  'giveUp.title': 'Сдаться?',
   'giveUp.body': 'Покажем, что это за место, и прогулка закончится.',
   'giveUp.confirm': 'Показать место',
   'giveUp.cancel': 'Идти дальше',

@@ -14,6 +14,7 @@ import {
   createCompassSource,
   createHeadingTracker,
   createPositionSource,
+  isOrientationPermissionRequired,
   requestOrientationPermission,
   type HeadingSource,
   type PositionError,
@@ -34,6 +35,7 @@ const FRESH_FIX_MS = 10_000;
 const SLOW_LOCATING_MS = 20_000;
 
 type UiError = 'permission' | 'unsupported' | 'data';
+type CompassPermission = 'unrequested' | 'pending' | 'granted' | 'denied';
 
 function safeStorage(win: Window): Storage {
   try {
@@ -103,6 +105,10 @@ export async function startApp(root: HTMLElement, win: Window): Promise<void> {
   const compass: HeadingSource | null =
     simulatedCompass ?? (await createCompassSource(win.location.search, win));
 
+  let compassPermission: CompassPermission =
+    compass !== null && simulatedCompass === null && isOrientationPermissionRequired()
+      ? 'unrequested'
+      : 'granted';
   let radiusKm = savedRadius(storage);
   let uiError: UiError | null = null;
   let lastFix: PositionFix | null = null;
@@ -119,12 +125,31 @@ export async function startApp(root: HTMLElement, win: Window): Promise<void> {
     fix !== null && Date.now() - fix.timestamp <= FRESH_FIX_MS;
 
   function startCompass(): void {
-    if (compass && !compassStarted) {
+    if (compass && !compassStarted && compassPermission === 'granted') {
       compassStarted = true;
       compass.start((heading) => {
         tracker.updateCompass(heading);
       });
     }
+  }
+
+  function restartCompass(): void {
+    compass?.stop();
+    compassStarted = false;
+    startCompass();
+  }
+
+  function requestCompass(): void {
+    if (compassPermission !== 'unrequested') {
+      startCompass();
+      return;
+    }
+    compassPermission = 'pending';
+    void requestOrientationPermission().then((result) => {
+      compassPermission = result === 'denied' ? 'denied' : 'granted';
+      restartCompass();
+      updateNavigation();
+    });
   }
 
   function startPosition(): void {
@@ -209,26 +234,19 @@ export async function startApp(root: HTMLElement, win: Window): Promise<void> {
   }
 
   function handleStart(): void {
-    const permission = requestOrientationPermission();
+    requestCompass();
     signal.unlock();
     storage.setItem(RADIUS_STORAGE_KEY, String(radiusKm));
     uiError = null;
     store.dispatch({ type: 'START', radiusKm });
     startPosition();
-    void permission.then((result) => {
-      if (result !== 'denied') {
-        startCompass();
-      }
-    });
     if (isFresh(lastFix)) {
       void resolveTarget(lastFix);
     }
   }
 
   function handleGiveUp(): void {
-    if (win.confirm(t('giveUp.title'))) {
-      store.dispatch({ type: 'GIVE_UP' });
-    }
+    store.dispatch({ type: 'GIVE_UP' });
   }
 
   function updateNavigation(): void {
@@ -264,6 +282,7 @@ export async function startApp(root: HTMLElement, win: Window): Promise<void> {
       statusText: `${t(status.modeKey)} · ${accuracyText}`,
       trendText: status.trendKey ? t(status.trendKey) : null,
       hintText: status.hintKey ? t(status.hintKey) : null,
+      showEnableCompass: compassPermission === 'unrequested',
     });
   }
 
@@ -404,10 +423,16 @@ export async function startApp(root: HTMLElement, win: Window): Promise<void> {
         navigationView = createNavigationView({
           reroll: t('navigation.reroll'),
           giveUp: t('navigation.giveUp'),
+          enableCompass: t('navigation.enableCompass'),
+          giveUpTitle: t('giveUp.title'),
+          giveUpBody: t('giveUp.body'),
+          giveUpConfirm: t('giveUp.confirm'),
+          giveUpCancel: t('giveUp.cancel'),
           onReroll: () => {
             store.dispatch({ type: 'REROLL' });
           },
           onGiveUp: handleGiveUp,
+          onEnableCompass: requestCompass,
         });
         return navigationView.element;
       }
