@@ -3,6 +3,9 @@ import type { Messages } from './messages';
 export const en: Messages = {
   'app.title': 'RandomWalk',
   'app.tagline': 'A surprise walk around Yerevan',
+  'privacy.title': 'Privacy',
+  'privacy.body':
+    'We only count anonymous events (start, reroll, arrival, give up, arrow mode) with GoatCounter, without cookies. Your location, route and places are never sent anywhere. With Do Not Track or Global Privacy Control enabled, nothing is sent at all.',
 
   'language.label': 'Language',
   'language.ru': 'RU',

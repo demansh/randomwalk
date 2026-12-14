@@ -1,6 +1,9 @@
 export const ru = {
   'app.title': 'RandomWalk',
   'app.tagline': 'Прогулка-сюрприз по Еревану',
+  'privacy.title': 'Приватность',
+  'privacy.body':
+    'Мы считаем только анонимные события (старт, реролл, прибытие, «Сдаться», режим стрелки) через GoatCounter, без cookies. Координаты, маршрут и выбранные места никуда не отправляются. При включённом Do Not Track или Global Privacy Control не отправляется ничего.',
 
   'language.label': 'Язык',
   'language.ru': 'RU',

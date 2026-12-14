@@ -13,6 +13,7 @@ export {
   type SessionStore,
   type SessionStoreDependencies,
 } from './store';
+export { DEFAULT_RADIUS_KM, isRadiusKm, RADIUS_OPTIONS_KM, type RadiusKm } from './radius';
 export { transition } from './transition';
 export {
   IDLE,

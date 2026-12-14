@@ -192,3 +192,16 @@ src/
 
 События: `start:<radius>`, `reroll`, `arrive`, `give_up`, `out_of_zone`, `no_candidates`, `mode:<compass|gps|hot-cold>`.
 Никаких координат, id мест и расстояний.
+
+- `src/analytics/`: тип `AnalyticsEvent` (union из событий выше), `Analytics.track`, `GoatCounterAnalytics`,
+  `NoopAnalytics`, фабрика `createAnalytics`.
+- Включается, только если задан код сайта (`VITE_GOATCOUNTER_CODE`, в CI — переменная репозитория
+  `GOATCOUNTER_CODE`, формат `[a-z0-9-]+`), нет Do Not Track / Global Privacy Control и не включён симулятор.
+  Симулятор исключён, потому что `count.js` всегда отправляет `location.search`, а там `?sim=lat,lon`.
+- Скрипт `https://gc.zgo.at/count.v4.js` (версионированный, с SRI `integrity`), `data-goatcounter-settings`
+  `{"no_onload": true}`. Просмотр страницы отправляется вручную с `path = location.pathname`.
+- События до загрузки скрипта копятся в очереди; ошибка загрузки (блокировщик, офлайн) — очередь сбрасывается
+  молча. Событие: `goatcounter.count({ path: event, title: event, event: true })`.
+- Когда отправляется: `start:<R>` — первая выбранная цель прогулки (не реролл); `reroll` — по кнопке;
+  `arrive`, `give_up`, `out_of_zone`, `no_candidates` — по переходу состояния; `mode:*` — первый определённый
+  режим направления за прогулку.

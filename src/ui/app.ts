@@ -1,3 +1,4 @@
+import { createBrowserAnalytics, directionModeEvent, startEvent } from '../analytics';
 import { bearingDegrees, distanceMeters, formatDistance } from '../geo';
 import { createI18n, placeName, placeTypeLabel, type I18n } from '../i18n';
 import { arrowAngle, createArrivalDetector, nextRotation } from '../navigation';
@@ -21,15 +22,21 @@ import {
   type PositionFix,
   type PositionSourceSelection,
 } from '../sensors';
-import { createSessionStore, type SessionState, type SessionStore } from '../session';
+import {
+  createSessionStore,
+  DEFAULT_RADIUS_KM,
+  isRadiusKm,
+  RADIUS_OPTIONS_KM,
+  type RadiusKm,
+  type SessionState,
+  type SessionStore,
+} from '../session';
 import { button, h, link } from './dom';
 import { createArrivalSignal, createWakeLock } from './feedback';
 import { createNavigationView, type NavigationView } from './navigation-view';
 import { placeDetailsView } from './place-details';
 import { googleMapsUrl, navigationStatus, osmUrl, walkMinutes } from './status';
 
-export const RADIUS_OPTIONS_KM = [1, 2, 3, 5, 8] as const;
-const DEFAULT_RADIUS_KM = 2;
 const RADIUS_STORAGE_KEY = 'rw.radius';
 const FRESH_FIX_MS = 10_000;
 const SLOW_LOCATING_MS = 20_000;
@@ -63,9 +70,9 @@ function safeStorage(win: Window): Storage {
   }
 }
 
-function savedRadius(storage: Storage): number {
+function savedRadius(storage: Storage): RadiusKm {
   const value = Number(storage.getItem(RADIUS_STORAGE_KEY));
-  return (RADIUS_OPTIONS_KM as readonly number[]).includes(value) ? value : DEFAULT_RADIUS_KM;
+  return isRadiusKm(value) ? value : DEFAULT_RADIUS_KM;
 }
 
 export async function startApp(root: HTMLElement, win: Window): Promise<void> {
@@ -102,6 +109,9 @@ export async function startApp(root: HTMLElement, win: Window): Promise<void> {
   const position: PositionSourceSelection = await createPositionSource(win.location.search);
   const simulator = position.kind === 'simulator' ? await import('../sensors/simulator') : null;
   const simulatedCompass = simulator ? new simulator.SimulatedCompassSource() : null;
+  const analytics = createBrowserAnalytics(win, position.kind === 'simulator');
+  let isModeTracked = false;
+  let modeSince = Date.now();
   const compass: HeadingSource | null =
     simulatedCompass ?? (await createCompassSource(win.location.search, win));
 
@@ -191,6 +201,7 @@ export async function startApp(root: HTMLElement, win: Window): Promise<void> {
       const result = arrival.update({ distanceM, accuracyM: fix.accuracyM });
       if (result.arrived) {
         store.dispatch({ type: 'ARRIVED' });
+        analytics.track('arrive');
         signal.play();
         return;
       }
@@ -211,6 +222,7 @@ export async function startApp(root: HTMLElement, win: Window): Promise<void> {
       }
       if (!isInCoverage(fix, loaded)) {
         store.dispatch({ type: 'LOCATED_OUT_OF_ZONE' });
+        analytics.track('out_of_zone');
         return;
       }
       const result = pickTarget({
@@ -221,11 +233,23 @@ export async function startApp(root: HTMLElement, win: Window): Promise<void> {
         prevBearing: state.prevBearing ?? undefined,
         random: Math.random,
       });
-      store.dispatch(
-        result.kind === 'picked'
-          ? { type: 'TARGET_PICKED', target: { poi: result.poi, bearing: result.bearing } }
-          : { type: 'NO_CANDIDATES' },
-      );
+      if (result.kind !== 'picked') {
+        store.dispatch({ type: 'NO_CANDIDATES' });
+        analytics.track('no_candidates');
+        return;
+      }
+      const isFirstTarget = state.offeredIds.length === 0;
+      store.dispatch({
+        type: 'TARGET_PICKED',
+        target: { poi: result.poi, bearing: result.bearing },
+      });
+      if (isFirstTarget) {
+        isModeTracked = false;
+        modeSince = Date.now();
+        if (isRadiusKm(state.radiusKm)) {
+          analytics.track(startEvent(state.radiusKm));
+        }
+      }
     } catch {
       return;
     } finally {
@@ -247,6 +271,7 @@ export async function startApp(root: HTMLElement, win: Window): Promise<void> {
 
   function handleGiveUp(): void {
     store.dispatch({ type: 'GIVE_UP' });
+    analytics.track('give_up');
   }
 
   function updateNavigation(): void {
@@ -256,6 +281,13 @@ export async function startApp(root: HTMLElement, win: Window): Promise<void> {
     }
     const lang = i18n.language;
     const heading = tracker.getState();
+    if (!isModeTracked) {
+      const modeEvent = directionModeEvent(heading.mode, Date.now() - modeSince);
+      if (modeEvent) {
+        isModeTracked = true;
+        analytics.track(modeEvent);
+      }
+    }
     const status = navigationStatus(heading.mode, heading.trend);
     const fix = lastFix;
     const distanceM = fix ? distanceMeters(fix, state.target.poi) : null;
@@ -330,6 +362,12 @@ export async function startApp(root: HTMLElement, win: Window): Promise<void> {
       h('h2', {}, t('start.radiusLabel')),
       options,
       button(t('start.button'), handleStart, 'primary', { class: 'btn btn-primary btn-large' }),
+      h(
+        'details',
+        { class: 'privacy' },
+        h('summary', {}, t('privacy.title')),
+        h('p', {}, t('privacy.body')),
+      ),
     );
   }
 
@@ -430,6 +468,7 @@ export async function startApp(root: HTMLElement, win: Window): Promise<void> {
           giveUpCancel: t('giveUp.cancel'),
           onReroll: () => {
             store.dispatch({ type: 'REROLL' });
+            analytics.track('reroll');
           },
           onGiveUp: handleGiveUp,
           onEnableCompass: requestCompass,

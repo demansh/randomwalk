@@ -86,6 +86,21 @@ p {
   font-weight: 600;
 }
 
+.privacy {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.privacy summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
 .hint {
   color: var(--muted);
   font-size: 0.95rem;
