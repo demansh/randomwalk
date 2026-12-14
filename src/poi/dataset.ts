@@ -1,5 +1,12 @@
 import { isInBbox, type Bbox, type LatLon } from '../geo';
-import { POI_CATEGORIES, POI_DATASET_VERSION, type OsmId, type PoiCategory } from './format';
+import {
+  POI_CATEGORIES,
+  POI_DATASET_VERSION,
+  POI_KINDS,
+  type OsmId,
+  type PoiCategory,
+  type PoiKind,
+} from './format';
 
 export type PoiNames = {
   ru: string | null;
@@ -10,6 +17,7 @@ export type PoiNames = {
 export type Poi = LatLon & {
   id: OsmId;
   category: PoiCategory;
+  kind: PoiKind | null;
   score: number;
   names: PoiNames;
 };
@@ -28,7 +36,7 @@ export class PoiDatasetError extends Error {
 export const COVERAGE_MARGIN_METERS = 1000;
 export const POI_FILE_NAME = 'poi.json';
 
-const TUPLE_LENGTH = 8;
+const TUPLE_LENGTH = 9;
 const OSM_ID_PATTERN = /^[nwr]\d+$/;
 
 type JsonObject = Record<string, unknown>;
@@ -44,6 +52,9 @@ const isLongitude = (value: unknown): value is number =>
 
 const isCategory = (value: unknown): value is PoiCategory =>
   POI_CATEGORIES.includes(value as PoiCategory);
+
+const isKind = (value: unknown): value is PoiKind | null =>
+  value === null || POI_KINDS.includes(value as PoiKind);
 
 const isScore = (value: unknown): value is number =>
   Number.isInteger(value) && (value as number) >= 1;
@@ -64,6 +75,7 @@ export function isPoi(value: unknown): value is Poi {
     isLatitude(value.lat) &&
     isLongitude(value.lon) &&
     isCategory(value.category) &&
+    isKind(value.kind) &&
     isScore(value.score) &&
     isName(names.ru) &&
     isName(names.en) &&
@@ -92,7 +104,7 @@ function parseItem(value: unknown, index: number): Poi {
   if (!Array.isArray(value) || value.length !== TUPLE_LENGTH) {
     return fail(`expected a tuple of ${String(TUPLE_LENGTH)} values`);
   }
-  const [lat, lon, category, score, nameRu, nameEn, nameLocal, id] = value as unknown[];
+  const [lat, lon, category, score, nameRu, nameEn, nameLocal, id, kind] = value as unknown[];
   if (!isLatitude(lat) || !isLongitude(lon)) {
     return fail('invalid coordinates');
   }
@@ -108,7 +120,18 @@ function parseItem(value: unknown, index: number): Poi {
   if (!isOsmId(id)) {
     return fail(`invalid osm id ${JSON.stringify(id)}`);
   }
-  return { id, lat, lon, category, score, names: { ru: nameRu, en: nameEn, local: nameLocal } };
+  if (!isKind(kind)) {
+    return fail(`unknown kind ${JSON.stringify(kind)}`);
+  }
+  return {
+    id,
+    lat,
+    lon,
+    category,
+    kind,
+    score,
+    names: { ru: nameRu, en: nameEn, local: nameLocal },
+  };
 }
 
 export function parsePoiDataset(json: unknown): PoiDataset {

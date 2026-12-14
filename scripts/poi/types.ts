@@ -1,5 +1,5 @@
 import type { LatLon } from '../../src/geo';
-import type { OsmId, PoiCategory } from '../../src/poi';
+import type { OsmId, PoiCategory, PoiKind } from '../../src/poi';
 
 export type OsmTags = Readonly<Record<string, string>>;
 
@@ -41,6 +41,7 @@ export type OverpassResponse = {
 export type PoiCandidate = {
   osmId: OsmId;
   category: PoiCategory;
+  kind: PoiKind | null;
   point: LatLon;
   nameRu: string | null;
   nameEn: string | null;

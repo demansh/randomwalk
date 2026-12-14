@@ -1,5 +1,6 @@
 import { centroid, nearestPointOnRing, type LatLon } from '../../src/geo';
 import { PoiCategory, type OsmId } from '../../src/poi';
+import { kindOf } from './kind';
 import type { OsmTags, OverpassElement, OverpassRelation, PoiCandidate } from './types';
 
 const EXCLUDED_HISTORIC = new Set(['boundary_stone', 'no']);
@@ -86,6 +87,7 @@ export function normalize(element: OverpassElement): PoiCandidate | null {
   return {
     osmId: toOsmId(element),
     category,
+    kind: kindOf(element.tags, category),
     point,
     nameRu: cleanName(element.tags['name:ru']),
     nameEn: cleanName(element.tags['name:en']),

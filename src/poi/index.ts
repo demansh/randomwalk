@@ -1,7 +1,9 @@
 export {
   POI_CATEGORIES,
   POI_DATASET_VERSION,
+  POI_KINDS,
   PoiCategory,
+  type PoiKind,
   type OsmId,
   type PoiDatasetJson,
   type PoiTuple,

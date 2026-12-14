@@ -41,10 +41,10 @@ src/
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "generatedAt": "2026-12-13T00:00:00Z",
   "bbox": [40.06, 44.36, 40.25, 44.62],
-  "items": [[40.18123, 44.51456, 0, 3, "Кафе Х", "Cafe X", "Սրճարան X", "n123456"]]
+  "items": [[40.18123, 44.51456, 3, 5, "Музей Х", "Museum X", "Թանգարան X", "n123456", "museum"]]
 }
 ```
 
@@ -52,12 +52,31 @@ src/
 - `generatedAt` — момент среза данных OSM (`osm3s.timestamp_osm_base` из ответа Overpass), а не время запуска
   скрипта. Поэтому повторная сборка из кэша даёт идентичный файл.
 - `items` отсортированы по `osmId`: сначала тип (`n`, `w`, `r`), затем числовой id.
-- Элемент: `[lat, lon, category, score, nameRu, nameEn, nameLocal, osmId]`.
+- Элемент: `[lat, lon, category, score, nameRu, nameEn, nameLocal, osmId, kind]` (версия 2; `kind` добавлен 2026-12-14).
   - Координаты округлены до 5 знаков (~1 м).
   - Имена — строка или `null`.
   - `osmId` — тип (`n`/`w`/`r`) + id.
 - Категории: `1` — парк/сквер, `2` — арт/мурал/галерея, `3` — достопримечательность. Код `0` (бывшие кафе) не
   используется и в датасете не встречается.
+- `kind` — подтип для подписи на финальном экране или `null` (тогда подпись по категории). Определяется по тегам,
+  первое совпадение сверху вниз внутри категории:
+
+  | Категория | `kind` | Теги | Подпись |
+  |---|---|---|---|
+  | парк | `park` | `leisure=park` | Парк |
+  | парк | `garden` | `leisure=garden` | Сад |
+  | арт | `fountain` | `amenity=fountain`, `artwork_type=fountain` | Фонтан |
+  | арт | `gallery` | `tourism=gallery`, `amenity=arts_centre` | Галерея |
+  | арт | `mural` | `artwork_type=mural\|graffiti\|mosaic\|painting` | Мурал |
+  | арт | `sculpture` | `artwork_type=sculpture\|statue\|bust\|installation\|relief`, `memorial=statue\|bust\|sculpture` | Скульптура |
+  | дост. | `museum` | `tourism=museum` | Музей |
+  | дост. | `church` / `mosque` / `synagogue` / `worship` | `amenity=place_of_worship` + `religion=christian\|muslim\|jewish\|*` | Церковь / Мечеть / Синагога / Храм |
+  | дост. | `theatre` | `amenity=theatre` | Театр |
+  | дост. | `cinema` | `amenity=cinema` | Кинотеатр |
+  | дост. | `market` | `amenity=marketplace` | Рынок |
+  | дост. | `viewpoint` | `tourism=viewpoint` | Смотровая площадка |
+  | дост. | `monument` | `historic=memorial\|monument` | Памятник |
+  | дост. | `historic_site` | `historic=ruins\|archaeological_site\|tomb\|castle\|fort` | Историческое место |
 
 ## Выгрузка и скоринг POI (T03)
 
@@ -78,8 +97,8 @@ src/
   правила `building` + `wikidata`: здание с `historic=*` или `tourism=attraction` остаётся достопримечательностью.
 - Если объект подходит под несколько категорий, берётся первая по порядку: парк → арт →
   достопримечательность. `historic=no` не считается достопримечательностью.
-- Исключить: `access=private|no`, безымянные объекты (кроме `artwork_type=mural`),
-  `garden` без имени.
+- Исключить: `access=private|no`, мемориальные доски `memorial=plaque` (решение 2026-12-14),
+  безымянные объекты (кроме `artwork_type=mural`), `garden` без имени.
 - Точка назначения:
   - узел — сам узел;
   - way или relation кроме парков — центроид;

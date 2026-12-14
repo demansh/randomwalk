@@ -14,5 +14,5 @@ export {
   type MessageKey,
   type PlainMessageKey,
 } from './messages';
-export { categoryLabel, placeName } from './place';
+export { categoryLabel, placeName, placeTypeLabel } from './place';
 export { translate } from './translate';

@@ -115,6 +115,7 @@ describe('normalize', () => {
     expect(normalize(sampleElement('node', 15))).toEqual({
       osmId: 'n15',
       category: PoiCategory.Landmark,
+      kind: null,
       point: { lat: 40.188, lon: 44.52 },
       nameRu: 'Старое кафе',
       nameEn: null,

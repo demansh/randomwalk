@@ -1,5 +1,5 @@
 import { bearingDegrees, distanceMeters, formatDistance } from '../geo';
-import { categoryLabel, createI18n, placeName, type I18n } from '../i18n';
+import { createI18n, placeName, placeTypeLabel, type I18n } from '../i18n';
 import { arrowAngle, createArrivalDetector, nextRotation } from '../navigation';
 import { pickTarget } from '../picker';
 import {
@@ -374,7 +374,7 @@ export async function startApp(root: HTMLElement, win: Window): Promise<void> {
     });
     return [
       h('p', { class: 'place-name' }, name),
-      h('p', { class: 'place-type' }, categoryLabel(poi.category, lang)),
+      h('p', { class: 'place-type' }, placeTypeLabel(poi, lang)),
       detailsSlot,
     ];
   }

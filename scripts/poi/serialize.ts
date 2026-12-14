@@ -67,6 +67,7 @@ export function toDataset(pois: readonly ScoredPoi[], dataTimestamp: string): Po
     poi.nameEn,
     poi.nameLocal,
     poi.osmId,
+    poi.kind,
   ]);
   return {
     version: POI_DATASET_VERSION,

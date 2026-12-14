@@ -12,10 +12,20 @@ const REAL_JSON: unknown = JSON.parse(
   readFileSync(new URL('../../public/poi.json', import.meta.url), 'utf8'),
 );
 
-const VALID_ITEM: readonly unknown[] = [40.18, 44.51, 3, 2, 'Кафе', 'Cafe', 'Սրճարան', 'n1'];
+const VALID_ITEM: readonly unknown[] = [
+  40.18,
+  44.51,
+  3,
+  2,
+  'Музей',
+  'Museum',
+  'Թանգարան',
+  'n1',
+  'museum',
+];
 
 const datasetWith = (overrides: Record<string, unknown>): Record<string, unknown> => ({
-  version: 1,
+  version: 2,
   generatedAt: '2026-12-13T19:11:49Z',
   bbox: [40.1, 44.4, 40.3, 44.6],
   items: [VALID_ITEM],
@@ -41,6 +51,7 @@ describe('parsePoiDataset', () => {
       lat: expect.any(Number) as unknown,
       lon: expect.any(Number) as unknown,
       category: expect.any(Number) as unknown,
+      kind: expect.toBeOneOf([expect.any(String), null]) as unknown,
       score: expect.any(Number) as unknown,
       names: {
         ru: expect.toBeOneOf([expect.any(String), null]) as unknown,
@@ -57,22 +68,23 @@ describe('parsePoiDataset', () => {
         lat: 40.18,
         lon: 44.51,
         category: 3,
+        kind: 'museum',
         score: 2,
-        names: { ru: 'Кафе', en: 'Cafe', local: 'Սրճարան' },
+        names: { ru: 'Музей', en: 'Museum', local: 'Թանգարան' },
       },
     ]);
   });
 
   it.each([
     ['a non-object', [], /JSON object/],
-    ['an unknown version', datasetWith({ version: 2 }), /unsupported version 2/],
+    ['an unknown version', datasetWith({ version: 1 }), /unsupported version 1/],
     ['a missing generatedAt', datasetWith({ generatedAt: undefined }), /generatedAt/],
     ['an invalid generatedAt', datasetWith({ generatedAt: 'yesterday' }), /generatedAt/],
     ['non-array items', datasetWith({ items: {} }), /items must be an array/],
     ['a short bbox', datasetWith({ bbox: [1, 2, 3] }), /bbox must be/],
     ['a bbox with bad numbers', datasetWith({ bbox: [1, 2, 'x', 4] }), /invalid coordinates/],
     ['an inverted bbox', datasetWith({ bbox: [41, 44, 40, 45] }), /minimum exceeds/],
-    ['a short tuple', datasetWith({ items: [[40, 44]] }), /items\[0\]: expected a tuple of 8/],
+    ['a short tuple', datasetWith({ items: [[40, 44]] }), /items\[0\]: expected a tuple of 9/],
     ['an out-of-range latitude', withItem(0, 91), /items\[0\]: invalid coordinates/],
     ['an out-of-range longitude', withItem(1, -181), /items\[0\]: invalid coordinates/],
     ['an unknown category', withItem(2, 4), /unknown category 4/],
@@ -82,6 +94,7 @@ describe('parsePoiDataset', () => {
     ['a numeric name', withItem(4, 5), /names must be/],
     ['an empty name', withItem(6, ''), /names must be/],
     ['a malformed osm id', withItem(7, 'x1'), /invalid osm id "x1"/],
+    ['an unknown kind', withItem(8, 'cafe'), /unknown kind "cafe"/],
     [
       'a duplicate osm id',
       datasetWith({ items: [VALID_ITEM, VALID_ITEM] }),

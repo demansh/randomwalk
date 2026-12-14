@@ -10,7 +10,12 @@ describe('toDataset', () => {
     // GIVEN two places with long coordinates
     const pois = [
       scored({ osmId: 'n1', point: { lat: 40.1812345, lon: 44.5145678 }, nameRu: 'Р' }),
-      scored({ osmId: 'w2', point: { lat: 40.17, lon: 44.52 }, category: PoiCategory.Park }),
+      scored({
+        osmId: 'w2',
+        point: { lat: 40.17, lon: 44.52 },
+        category: PoiCategory.Park,
+        kind: 'park',
+      }),
     ];
 
     // WHEN building the dataset
@@ -18,12 +23,12 @@ describe('toDataset', () => {
 
     // THEN tuples follow the documented layout
     expect(dataset).toEqual({
-      version: 1,
+      version: 2,
       generatedAt: TIMESTAMP,
       bbox: [40.17, 44.51457, 40.18123, 44.52],
       items: [
-        [40.18123, 44.51457, 3, 1, 'Р', null, 'Name', 'n1'],
-        [40.17, 44.52, 1, 1, null, null, 'Name', 'w2'],
+        [40.18123, 44.51457, 3, 1, 'Р', null, 'Name', 'n1', null],
+        [40.17, 44.52, 1, 1, null, null, 'Name', 'w2', 'park'],
       ],
     });
   });

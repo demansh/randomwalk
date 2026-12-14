@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PoiCategory, type PoiNames } from '../poi';
-import { categoryLabel, placeName } from './place';
+import { POI_KINDS, PoiCategory, type PoiNames } from '../poi';
+import { categoryLabel, placeName, placeTypeLabel } from './place';
 
 const poi = (names: Partial<PoiNames>, category: PoiCategory = PoiCategory.Landmark) => ({
   category,
@@ -51,5 +51,25 @@ describe('categoryLabel', () => {
   ])('labels category %d', (category, ruLabel, enLabel) => {
     expect(categoryLabel(category, 'ru')).toBe(ruLabel);
     expect(categoryLabel(category, 'en')).toBe(enLabel);
+  });
+});
+
+describe('placeTypeLabel', () => {
+  it('uses the kind label when the kind is known', () => {
+    const museum = { category: PoiCategory.Landmark, kind: 'museum' as const };
+
+    expect(placeTypeLabel(museum, 'ru')).toBe('Музей');
+    expect(placeTypeLabel(museum, 'en')).toBe('Museum');
+  });
+
+  it('falls back to the category label without a kind', () => {
+    expect(placeTypeLabel({ category: PoiCategory.Art, kind: null }, 'ru')).toBe('Арт-объект');
+  });
+
+  it.each(POI_KINDS)('has labels for kind %s', (kind) => {
+    const poi = { category: PoiCategory.Landmark, kind };
+
+    expect(placeTypeLabel(poi, 'ru')).not.toBe('');
+    expect(placeTypeLabel(poi, 'en')).not.toBe('');
   });
 });

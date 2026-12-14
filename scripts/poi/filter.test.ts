@@ -16,6 +16,16 @@ describe('isAllowed', () => {
     expect(isAllowed(candidate({ tags: { access: 'yes' } }))).toBe(true);
   });
 
+  it('excludes memorial plaques', () => {
+    expect(isAllowed(candidate({ tags: { historic: 'memorial', memorial: 'plaque' } }))).toBe(
+      false,
+    );
+  });
+
+  it('keeps other memorials', () => {
+    expect(isAllowed(candidate({ tags: { historic: 'memorial', memorial: 'bust' } }))).toBe(true);
+  });
+
   it('keeps branded places', () => {
     expect(isAllowed(candidate({ tags: { brand: 'X' } }))).toBe(true);
   });
