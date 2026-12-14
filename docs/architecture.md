@@ -159,6 +159,16 @@ src/
 - При загрузке `navigating`, `arrived` и `gaveUp` восстанавливаются, если `startedAt` не старше 6 ч. Остальные
   состояния, устаревшие и битые данные → `idle`, ключ удаляется. В `idle` ключ не хранится.
 
+## PWA и офлайн (T13)
+
+- `vite-plugin-pwa`, `registerType: 'autoUpdate'`, регистрация простым скриптом (`injectRegister: 'script'`):
+  страница не перезагружается при обновлении SW.
+- Precache (Workbox, ревизии по хешу): HTML, JS, CSS, иконки, `poi.json`, `poi-details.json`.
+  `skipWaiting`, `clientsClaim`, `cleanupOutdatedCaches`. Навигационные запросы → `index.html` из precache.
+- Фото с Commons не кэшируются: офлайн финальный экран без фото.
+- Иконки: исходник `public/icon.svg`, PNG 192/512, maskable 512, `apple-touch-icon` 180 генерируются из SVG
+  (`rsvg-convert`) и коммитятся.
+
 ## Аналитика (T12)
 
 События: `start:<radius>`, `reroll`, `arrive`, `give_up`, `out_of_zone`, `no_candidates`, `mode:<compass|gps|hot-cold>`.
